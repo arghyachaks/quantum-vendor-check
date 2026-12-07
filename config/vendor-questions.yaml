@@ -1,0 +1,52 @@
+# Official vendor PQC readiness questions
+# Source: "Post-quantum questions to ask your vendors" (ASD Jul 2026; NSA/CISA joined Nov 2026)
+# https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors
+# check: doc = answer from vendor documents; scan = can also be verified by live scan
+version: 2026-11
+phases:
+  - id: locate
+    name: Locate and inventory cryptographic dependencies
+    questions:
+      - {id: L1, check: doc, text: "Do you maintain a current inventory of cryptographic dependencies, such as a cryptographic bill of materials (CBOM) or equivalent artefacts?"}
+      - {id: L2, check: doc, text: "Where is cryptography implemented?"}
+      - {id: L3, check: doc, text: "Is any cryptography hardcoded, fixed or hardware bound?"}
+      - {id: L4, check: doc, text: "Do third-party dependencies introduce cryptography?"}
+      - {id: L5, check: doc, text: "How is cryptography updated?"}
+      - {id: L6, check: doc, text: "Do your products or services rely on hardware roots of trust?"}
+      - {id: L7, check: doc, text: "How is firmware authenticity verified?"}
+      - {id: L8, check: doc, text: "Are firmware and boot processes updatable to support PQC signature schemes?"}
+  - id: assess
+    name: Assess risk to individual systems
+    questions:
+      - {id: A1, check: doc+scan, text: "Which customer data flows rely on traditional asymmetric cryptography?"}
+      - {id: A2, check: doc, text: "What data lifetime assumptions does the product make, and how can customers configure them?"}
+      - {id: A3, check: doc, text: "Do you have a documented, product- or service-specific assessment of risks posed by a CRQC?"}
+      - {id: A4, check: doc, text: "Do you distinguish between signing, encryption and authentication risks?"}
+      - {id: A5, check: doc+scan, text: "Can customers choose stronger cryptographic settings today?"}
+      - {id: A6, check: doc+scan, text: "What authentication mechanisms rely on traditional asymmetric cryptography?"}
+  - id: triage
+    name: Triage and prioritise systems for transition
+    questions:
+      - {id: T1, check: doc, text: "Which products or services will be PQC-ready early enough to support customer rollout before the end of 2030?"}
+      - {id: T2, check: doc, text: "Which components require hardware replacement or re-architecture?"}
+      - {id: T3, check: doc+scan, text: "Do you support PQ/T hybrid modes as a temporary transition mechanism, and how and when will you transition to PQC-only?"}
+      - {id: T4, check: doc, text: "How do you consider customer risk when prioritising PQC transition activities?"}
+      - {id: T5, check: doc, text: "What internal governance arrangements oversee your PQC transitions?"}
+  - id: implement
+    name: Implement post-quantum cryptographic algorithms
+    questions:
+      - {id: I1, check: doc+scan, text: "Which post-quantum cryptographic algorithms will you support, and when will support be generally available to customers?"}
+      - {id: I2, check: doc+scan, text: "Is your PQC implementation production-ready and available for customer use?"}
+      - {id: I3, check: doc, text: "How do you validate and maintain cryptographic libraries?"}
+      - {id: I4, check: doc, text: "How will key management, certificate sizes and lifecycle processes change under PQC?"}
+      - {id: I5, check: doc, text: "How do customers enable PQC in your product or service?"}
+      - {id: I6, check: doc, text: "Is PQC included in base licensing?"}
+  - id: communicate
+    name: Communicate and educate
+    questions:
+      - {id: C1, check: doc, text: "How are customers notified of cryptographic changes?"}
+      - {id: C2, check: doc, text: "Do you provide customer-ready transition guides for PQC?"}
+      - {id: C3, check: doc, text: "How will traditional cryptography be deprecated, including any temporary use of PQ/T hybrid approaches?"}
+      - {id: C4, check: doc, text: "Are your support and engineering teams trained to support PQC?"}
+      - {id: C5, check: doc, text: "Does your roadmap align with government guidance and support PQC transition by the end of 2030?"}
+      - {id: C6, check: doc, text: "Do you contribute to or track relevant PQC standards bodies, and how does this influence your roadmap?"}

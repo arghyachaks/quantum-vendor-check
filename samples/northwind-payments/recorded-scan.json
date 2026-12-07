@@ -1,0 +1,141 @@
+{
+ "recorded": "fictional sample data, not a real scan",
+ "endpoints": [
+  {
+   "kind": "web",
+   "host": "northwind-payments.example",
+   "port": 443,
+   "reachable": true,
+   "tls13": true,
+   "tls_version": "TLSv1.3",
+   "pq_groups": [
+    "X25519MLKEM768"
+   ],
+   "pq_key_exchange": true,
+   "groups": [
+    {
+     "group": 4588,
+     "name": "X25519MLKEM768",
+     "supported": true,
+     "detail": "recorded sample"
+    }
+   ],
+   "certificate": {
+    "subject": "CN=northwind-payments.example",
+    "issuer": "CN=Sample Public CA",
+    "signature_algorithm": "ecdsa-with-SHA256",
+    "key_type": "EC secp256r1",
+    "key_size": 256,
+    "not_after": "2027-06-30",
+    "post_quantum": false,
+    "tls_version": "TLSv1.3",
+    "cipher": "TLS_AES_128_GCM_SHA256",
+    "error": ""
+   }
+  },
+  {
+   "kind": "web",
+   "host": "www.northwind-payments.example",
+   "port": 443,
+   "reachable": true,
+   "tls13": true,
+   "tls_version": "TLSv1.3",
+   "pq_groups": [
+    "X25519MLKEM768"
+   ],
+   "pq_key_exchange": true,
+   "groups": [
+    {
+     "group": 4588,
+     "name": "X25519MLKEM768",
+     "supported": true,
+     "detail": "recorded sample"
+    }
+   ],
+   "certificate": {
+    "subject": "CN=www.northwind-payments.example",
+    "issuer": "CN=Sample Public CA",
+    "signature_algorithm": "ecdsa-with-SHA256",
+    "key_type": "EC secp256r1",
+    "key_size": 256,
+    "not_after": "2027-06-30",
+    "post_quantum": false,
+    "tls_version": "TLSv1.3",
+    "cipher": "TLS_AES_128_GCM_SHA256",
+    "error": ""
+   }
+  },
+  {
+   "kind": "web",
+   "host": "api.northwind-payments.example",
+   "port": 443,
+   "reachable": true,
+   "tls13": true,
+   "tls_version": "TLSv1.3",
+   "pq_groups": [],
+   "pq_key_exchange": false,
+   "groups": [
+    {
+     "group": 4588,
+     "name": "X25519MLKEM768",
+     "supported": false,
+     "detail": "recorded sample"
+    }
+   ],
+   "certificate": {
+    "subject": "CN=api.northwind-payments.example",
+    "issuer": "CN=Sample Public CA",
+    "signature_algorithm": "sha256WithRSAEncryption",
+    "key_type": "RSA",
+    "key_size": 2048,
+    "not_after": "2027-06-30",
+    "post_quantum": false,
+    "tls_version": "TLSv1.3",
+    "cipher": "TLS_AES_128_GCM_SHA256",
+    "error": ""
+   }
+  },
+  {
+   "kind": "mail",
+   "host": "mx1.northwind-payments.example",
+   "port": 25,
+   "reachable": true,
+   "tls13": false,
+   "tls_version": "TLSv1.2",
+   "pq_groups": [],
+   "pq_key_exchange": false,
+   "groups": [
+    {
+     "group": 4588,
+     "name": "X25519MLKEM768",
+     "supported": false,
+     "detail": "recorded sample"
+    }
+   ],
+   "certificate": {
+    "subject": "CN=mx1.northwind-payments.example",
+    "issuer": "CN=Sample Public CA",
+    "signature_algorithm": "sha256WithRSAEncryption",
+    "key_type": "RSA",
+    "key_size": 2048,
+    "not_after": "2027-06-30",
+    "post_quantum": false,
+    "tls_version": "TLSv1.2",
+    "cipher": "TLS_AES_128_GCM_SHA256",
+    "error": ""
+   }
+  }
+ ],
+ "summary": {
+  "endpoints_scanned": 4,
+  "endpoints_reachable": 4,
+  "web_pq": 2,
+  "web_total": 3,
+  "mail_pq": 0,
+  "mail_total": 1,
+  "tls12_only": [
+   "mx1.northwind-payments.example"
+  ],
+  "pq_certificates": 0
+ }
+}

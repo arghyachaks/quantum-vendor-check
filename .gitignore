@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+web/dist/
+data/
+.env
+_to_delete/
+*.tgz
+*.log
+docs/research/

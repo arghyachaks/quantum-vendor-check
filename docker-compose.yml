@@ -1,0 +1,12 @@
+services:
+  qvc:
+    build: .
+    ports: ["8090:8090"]
+    env_file: [{path: .env, required: false}]
+    environment:
+      QVC_PROVIDER: ${QVC_PROVIDER:-ollama}
+      QVC_OLLAMA_URL: ${QVC_OLLAMA_URL:-http://host.docker.internal:11434}
+      QVC_MODEL: ${QVC_MODEL:-gemma4:e4b-it-qat}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["./data:/app/data"]
+    restart: unless-stopped

@@ -1,0 +1,2 @@
+{"name": "Northwind Payments (sample)", "description": "Fictional payments vendor with a security whitepaper and a PQC statement. Uses a recorded scan, so it works offline.",
+ "domains": ["northwind-payments.example"], "mail_domain": "northwind-payments.example", "contact": "security@northwind-payments.example"}

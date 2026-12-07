@@ -1,0 +1,10 @@
+# Agent harness: LangChain Deep Agents + the provider SDKs (pick any one in Settings)
+deepagents>=0.7,<0.8
+langchain-ollama>=1.1,<2         # Ollama (local, default)
+langchain-openai>=1.0,<2         # OpenAI, Azure OpenAI, OpenAI-compatible servers
+langchain-anthropic>=1.0,<2      # Anthropic Claude
+langchain-google-genai>=4.0,<5   # Google Gemini
+# Scan, documents, report
+cryptography>=42
+pypdf>=4
+reportlab>=4
