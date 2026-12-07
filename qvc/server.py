@@ -34,6 +34,15 @@ def clean_domains(raw: str) -> list[str]:
     return list(dict.fromkeys(out))[:5]
 
 
+def model_label(before: str, now: str) -> str:
+    """Which model did the work. When built-in rules finish what a model started, credit both."""
+    rules = lambda m: not m or "rule" in m.lower() or "built-in" in m.lower()  # noqa: E731
+    base = before.split(" + ")[0] if before else ""
+    if rules(now) and base and not rules(base):
+        return f"{base} + built-in rules"
+    return now or before
+
+
 def engine() -> dict:
     from . import agent, models
     pub = models.public()
@@ -236,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
             if ev["type"] == "answer":
                 msg["text"] = ev["text"]
             if ev["type"] in ("run", "resume") and t.get("assessment"):
-                t["assessment"]["model"] = ev.get("model", "")
+                t["assessment"]["model"] = model_label(t["assessment"].get("model", ""), ev.get("model", ""))
 
         def on_end(run, status):
             msg["running"] = False

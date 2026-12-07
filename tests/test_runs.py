@@ -101,3 +101,11 @@ def test_nudge_names_the_next_concrete_step():
     assert "compare_claims_with_scan" in agent._next_nudge(t)
     A.score(t["assessment"])
     assert "submit_follow_up_email" in agent._next_nudge(t)
+
+
+def test_model_label_credits_model_and_rules():
+    from qvc.server import model_label
+    assert model_label("", "gemma4:e4b-it-qat") == "gemma4:e4b-it-qat"
+    assert model_label("gemma4:e4b-it-qat", "built-in rules (finishing)") == "gemma4:e4b-it-qat + built-in rules"
+    assert model_label("gemma4:e4b-it-qat + built-in rules", "rule-based (no local model)") == "gemma4:e4b-it-qat + built-in rules"
+    assert model_label("", "rule-based (no local model)") == "rule-based (no local model)"

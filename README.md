@@ -108,6 +108,10 @@ What should I ask them first?
 Explain the contradiction about the API endpoint.
 ```
 
+## Example output
+
+[`examples/acme-cloud-pqc-readiness-report.pdf`](examples/acme-cloud-pqc-readiness-report.pdf) is a real report from the large multi-format sample, run on a local Ollama model: 12 pages with contents, executive summary, charts, evidence tables and appendices. The approved follow-up email is [`examples/acme-cloud-follow-up.eml`](examples/acme-cloud-follow-up.eml). See [`examples/`](examples/README.md).
+
 ## How the post-quantum scan works
 
 For each endpoint the scanner sends TLS 1.3 *ClientHello* messages that offer exactly **one** key-exchange group and **no** key share. A server that supports the group must answer with a *HelloRetryRequest* naming it; a server that does not answers with an alert. This shows post-quantum support reliably without completing a handshake or sending any data. Groups probed: `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, and the older `X25519Kyber768Draft00`. Mail servers are probed the same way after SMTP `STARTTLS`.
@@ -149,7 +153,8 @@ qvc/                 Python back end
   server.py          HTTP API with NDJSON streaming, serves the web app
 frontend/            React + MUI web app
 config/              the 31 official questions
-samples/             fictional sample vendor (documents and recorded scan)
+samples/             fictional sample vendors (documents and recorded scans)
+examples/            example output: PDF report and approved follow-up email
 tests/               tests, including real local TLS servers with and without ML-KEM
 ```
 

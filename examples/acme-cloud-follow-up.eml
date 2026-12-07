@@ -1,0 +1,45 @@
+Subject: Post-quantum cryptography readiness =?utf-8?b?4oCT?= follow-up
+ questions for Acme Cloud (large multi-format sample)
+To: security@acme-cloud.example
+X-Unsent: 1
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Acme Cloud (large multi-format sample) team,
+
+As part of our post-quantum cryptography programme we are reviewing the readi=
+ness of our key suppliers, following the joint NSA, CISA and ASD guidance "Po=
+st-quantum questions to ask your vendors".
+
+Thank you for the information you have published. To complete our assessment,=
+ could you please help with the points below?
+
+1. Post-quantum TLS claimed everywhere, but some endpoints are classical only=
+. The documents claim hybrid post-quantum key exchange, but these reachable e=
+ndpoints accepted only classical key exchange: portal.acme-cloud.example. Cou=
+ld you clarify?
+2. Does your roadmap align with government guidance and support PQC transitio=
+n by the end of 2030?
+3. Which customer data flows rely on traditional asymmetric cryptography?
+4. What data lifetime assumptions does the product make, and how can customer=
+s configure them?
+5. Do you have a documented, product- or service-specific assessment of risks=
+ posed by a CRQC?
+6. Do you distinguish between signing, encryption and authentication risks?
+7. Can customers choose stronger cryptographic settings today?
+8. What authentication mechanisms rely on traditional asymmetric cryptography?
+9. Do you provide customer-ready transition guides for PQC?
+10. Are your support and engineering teams trained to support PQC?
+11. Do you contribute to or track relevant PQC standards bodies, and how does=
+ this influence your roadmap?
+
+Where possible, please share supporting evidence such as a cryptographic bill=
+ of materials (CBOM), product documentation or a dated roadmap.
+
+Kind regards,
+[Your name]
+[Your team]
+
+--
+Drafted with the help of AI and reviewed by a person.
