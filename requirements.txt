@@ -4,7 +4,10 @@ langchain-ollama>=1.1,<2         # Ollama (local, default)
 langchain-openai>=1.0,<2         # OpenAI, Azure OpenAI, OpenAI-compatible servers
 langchain-anthropic>=1.0,<2      # Anthropic Claude
 langchain-google-genai>=4.0,<5   # Google Gemini
+langgraph-checkpoint-sqlite>=2   # durable agent checkpoints for long runs
 # Scan, documents, report
 cryptography>=42
-pypdf>=4
-reportlab>=4
+pypdf>=4          # PDF
+openpyxl>=3.1     # Excel .xlsx / .xlsm (every sheet)
+xlrd>=2           # Excel .xls (older format)
+reportlab>=4      # PDF report with charts

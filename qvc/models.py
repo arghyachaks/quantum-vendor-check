@@ -114,8 +114,17 @@ def chat_model(s: dict | None = None, temperature: float = 0):
     prov, key = s["provider"], api_key(s)
     # Newer hosted models (Claude 5.x, OpenAI reasoning models) reject a custom temperature: keep their default.
     kw: dict = {"temperature": temperature} if prov in ("ollama", "openai_compatible", "google_genai") else {}
+    # Long runs: generous timeouts and automatic retries on rate limits / transient errors (hosted providers)
+    timeout = float(os.environ.get("QVC_LLM_TIMEOUT", "600"))
+    retries = int(os.environ.get("QVC_LLM_RETRIES", "6"))
+    if prov in ("openai", "azure_openai", "openai_compatible", "anthropic"):
+        kw.update(timeout=timeout, max_retries=retries)
+    elif prov == "google_genai":
+        kw.update(timeout=timeout, max_retries=retries)
     if prov == "ollama":
         kw["base_url"] = s["base_url"]
+        kw["client_kwargs"] = {"timeout": timeout}
+        kw["keep_alive"] = os.environ.get("QVC_OLLAMA_KEEP_ALIVE", "30m")
     elif prov == "azure_openai":
         kw.update(azure_endpoint=s["base_url"], azure_deployment=s["model"], api_version=s["api_version"], api_key=key)
     elif prov == "google_genai":

@@ -5,9 +5,10 @@
 On 2 December 2026 the NSA told organisations to *"immediately accelerate"* the move to post-quantum cryptography (PQC), and NSA, CISA and ASD published [*Post-quantum questions to ask your vendors*](https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors). Banks, insurers and government suppliers now have to assess hundreds of vendors. Quantum Vendor Check does one in minutes:
 
 - **Live scan:** it probes the vendor's websites and mail servers and shows which accept post-quantum key exchange (`X25519MLKEM768` and others), the TLS version, and the certificate algorithm.
-- **Document review:** it answers the **31 official vendor questions** from the vendor's own documents (PDF, Word, text, Markdown, HTML), quoting the evidence with document and page.
+- **Document review:** it answers the **31 official vendor questions** from the vendor's own documents: **PDF, Word, PowerPoint (slides and speaker notes), Excel (every sheet, .xlsx and .xls), CSV**, text, Markdown and HTML. Every answer quotes its evidence with the document and its **page, slide, or sheet and rows**. Large files are fine: a 1,500-page PDF or a 100,000-row inventory is read once, cached, and searched in milliseconds.
 - **Contradiction check:** it compares what the vendor *claims* with what the scan *observes*, for example "claims post-quantum TLS everywhere, but `api.` is classical only".
-- **Score and report:** it scores readiness from 0 to 100, produces a PDF report, and drafts a follow-up email.
+- **Score and report:** it scores readiness from 0 to 100 and produces a **professional PDF report** (cover, contents, executive summary, numbered sections and sub-sections, charts, evidence tables, appendices) and drafts a follow-up email.
+- **Runs for hours:** the agent works in the background. Close the tab, lose the network or open it on another device: the run carries on, and the page picks it up where it is. You can stop it at any time and say "continue" later.
 - **You stay in control:** the agent **pauses** until you approve, edit or reject the email. Nothing is ever sent automatically.
 
 It is conversational: type *"Assess acme.com"*, attach documents with the paperclip, then ask follow-up questions in the same chat.
@@ -23,7 +24,9 @@ Quantum Vendor Check runs on a **LangChain Deep Agents** harness that keeps ever
 | **Tools** | `start_assessment`, `scan_vendor`, `review_documents`, `compare_claims_with_scan`, `score_readiness`, `submit_follow_up_email` |
 | **Human in the loop** | `submit_follow_up_email` is an interrupt: the graph pauses for *approve / edit / reject*, then resumes |
 | **Transparency** | Thinking, plan, every tool call and sub-agent, tokens and timing stream live to the screen |
+| **Long runs** | Each turn runs in a background worker with numbered events saved to disk: re-attach from any point, heartbeats, progress lines, stop and continue, durable SQLite checkpoints, retries with back-off on model calls, limits on time and parallel runs |
 | **Safety net** | If the model stalls, the agent nudges it to continue; if no model is available, built-in rules finish the job, so a demo never fails |
+| **Honest about AI** | Every result card, the email and every page of the PDF say that the content is AI-generated and can contain mistakes, with the evidence to check it |
 
 ### Any model
 
@@ -72,10 +75,10 @@ Copy `.env.example` to `.env` to change the starting defaults (provider, model, 
 
 **1. The sample, end to end (works offline).** On the home screen click **Run the sample assessment**. A fictional payments vendor, *Northwind Payments*, is assessed from two documents and a recorded scan. Expect:
 - 5 sub-agents running in parallel;
-- a score around **40/100, grade D**;
+- a score around **35 to 40/100, grade D** (the exact number depends on the model);
 - a **high** finding: *"Post-quantum TLS claimed everywhere, but some endpoints are classical only"* (`api.northwind-payments.example`);
 - a **medium** finding: *"Transition target is 2031, after 2030"*;
-- the approval card: edit the email, approve it, then download it as `.eml` and the PDF report.
+- the approval card: edit the email, approve it, then download it as `.eml` and the PDF report (about 12 pages with 6 charts).
 
 **2. A live scan of a real vendor.**
 ```
@@ -83,13 +86,22 @@ Assess cloudflare.com
 ```
 Expected: `cloudflare.com` and `www.cloudflare.com` show **Yes · X25519MLKEM768** over TLS 1.3. Try a site that has not migrated yet to see **No · classical only**. Mail servers need outbound port 25, which home networks often block (shown as *not reachable*).
 
-**3. A vendor with its documents.** Click **Attach documents**, add the vendor's trust-centre or PQC statement PDF, and type:
+**3. A vendor with its documents.** Click **Attach documents** and add what the vendor sent you, for example its security whitepaper (PDF), a roadmap deck (PowerPoint) and its cryptographic inventory (Excel with several sheets). Then type:
 ```
-Assess acme.com and api.acme.com. Their PQC statement is attached.
+Assess acme.com and api.acme.com. Their whitepaper, roadmap deck and CBOM spreadsheet are attached.
 ```
-Each of the 31 questions is answered with a quote and page reference, and contradictions with the live scan are flagged.
+Each of the 31 questions is answered with a quote and its location, for example `whitepaper.pdf, p.212`, `roadmap.pptx, slide 7` or `cbom.xlsx, sheet 'Crypto inventory' rows 2-41`. Contradictions with the live scan are flagged. Sample files in every format are generated by `python tests/make_fixtures.py` (written to `tests/fixtures/`).
 
-**4. Follow-up questions in the same conversation.**
+**4. Questions about the documents.** In the same conversation:
+```
+Which systems in the inventory still use RSA-2048?
+What does the roadmap deck say about ML-DSA code signing?
+```
+The agent searches every attached document and answers with references.
+
+**5. A long run.** Attach a large document set and start an assessment, then close the browser tab. Reopen <http://localhost:8090> later: the conversation shows a working dot in the history and the page re-attaches to the run, showing its progress and elapsed time. Press the stop button to stop it; type `continue` to carry on.
+
+**6. Follow-up questions in the same conversation.**
 ```
 Why is the score low?
 What should I ask them first?
@@ -100,6 +112,20 @@ Explain the contradiction about the API endpoint.
 
 For each endpoint the scanner sends TLS 1.3 *ClientHello* messages that offer exactly **one** key-exchange group and **no** key share. A server that supports the group must answer with a *HelloRetryRequest* naming it; a server that does not answers with an alert. This shows post-quantum support reliably without completing a handshake or sending any data. Groups probed: `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, and the older `X25519Kyber768Draft00`. Mail servers are probed the same way after SMTP `STARTTLS`.
 
+## API (for automation)
+
+```bash
+# start a conversation, attach a large file (streamed to disk), start an assessment
+TID=$(curl -s -X POST localhost:8090/api/threads -d '{}' | python -c "import sys,json;print(json.load(sys.stdin)['id'])")
+curl -s -X POST "localhost:8090/api/threads/$TID/files?name=cbom.xlsx" --data-binary @cbom.xlsx
+curl -N -X POST localhost:8090/api/threads/$TID/chat -H 'Content-Type: application/json' -d '{"prompt":"Assess acme.com"}'
+# re-attach to a running turn from event N, stop it, download the report
+curl -N "localhost:8090/api/threads/$TID/runs/<run-id>/events?after=0"
+curl -X POST localhost:8090/api/threads/$TID/stop -d '{}'
+curl -o report.pdf localhost:8090/api/threads/$TID/report.pdf
+```
+Events are NDJSON lines (`run`, `thinking`, `todos`, `task`, `subagent`, `progress`, `heartbeat`, `assessment`, `approval`, `paused`, `answer`, `usage`, `done`), each with a sequence number `seq`.
+
 ## Score
 
 60% documented answers (priority questions count double) and 40% observed in the scan (web post-quantum key exchange, mail, TLS 1.3, post-quantum certificates), minus 5 points per contradiction (at most 15). Grades A to E.
@@ -109,14 +135,16 @@ For each endpoint the scanner sends TLS 1.3 *ClientHello* messages that offer ex
 ```
 qvc/                 Python back end
   agent.py           Deep Agent: supervisor, document-analyst sub-agents, human-in-the-loop interrupt
+  runs.py            background runs: event log, re-attach, heartbeats, stop, recovery after restart
   models.py          model providers (Ollama, OpenAI, Azure OpenAI, Anthropic, Gemini, OpenAI-compatible)
   stream.py          turns LangGraph events into the live event stream (thinking, todos, tasks, sub-agents…)
   assessment.py      the tools: start, scan, review, compare, score, decide
   tls_probe.py       post-quantum TLS probe (hand-built TLS 1.3 ClientHello)
   scanner.py         web and mail (STARTTLS) scanning, MX lookup
-  doc_agent.py       evidence retrieval and answers for the official questions
+  documents.py       readers for PDF, Word, PowerPoint, Excel, CSV, text; cache; inverted BM25 index
+  doc_agent.py       evidence retrieval and answers for the official questions (batched for large documents)
   gap.py, score.py   contradictions, findings and readiness score
-  report.py          PDF report and .eml export
+  report.py          PDF report (sections, charts, AI notice on every page) and .eml export
   fallback.py        built-in rules when no model is available
   server.py          HTTP API with NDJSON streaming, serves the web app
 frontend/            React + MUI web app
@@ -129,7 +157,7 @@ tests/               tests, including real local TLS servers with and without ML
 
 ```bash
 # back end tests (Python 3.10+)
-pip install pytest cryptography reportlab pypdf
+pip install pytest cryptography reportlab pypdf openpyxl python-docx python-pptx
 python -m pytest -q
 
 # web app with hot reload (proxies /api to http://127.0.0.1:8090)
@@ -138,7 +166,7 @@ cd frontend && npm install && npm run dev
 
 ## Limits
 
-Only public endpoints can be observed; internal systems, firmware and HSMs are assessed from documents only. Answers are only as good as the vendor's documents and the chosen model. The tool supports professional judgement and does not replace it.
+**AI can make mistakes.** Answers, findings and emails are generated by an AI model and rule-based checks; always check the quoted evidence before relying on a result or sending anything to a vendor. Only public endpoints can be observed; internal systems, firmware and HSMs are assessed from documents only. Scanned PDFs without a text layer need OCR first (the app warns when it finds one). The tool supports professional judgement and does not replace it.
 
 ## Source of the questions
 

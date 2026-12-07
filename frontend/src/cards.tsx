@@ -5,6 +5,7 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import RemoveRoundedIcon from "@mui/icons-material/RemoveRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import type { Answer, Assessment, Finding } from "./types";
 
 const mono = { fontSize: 13, fontWeight: 700, letterSpacing: "-0.005em", color: "var(--text-primary)" } as const;
@@ -18,6 +19,18 @@ export function Card({ title, right, children }: { title: string; right?: ReactN
       </Stack>
       <Box sx={{ px: 2, py: 1.75 }}>{children}</Box>
     </Box>
+  );
+}
+
+/** Shown on every result and in every PDF: the work is AI-generated and must be checked. */
+export function AiNotice({ text }: { text?: string }) {
+  return (
+    <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mt: 1.5, pt: 1.25, borderTop: "1px dashed var(--border-subtle)" }}>
+      <InfoOutlinedIcon sx={{ fontSize: 14, color: "var(--warn)" }} />
+      <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
+        {text ?? "AI-generated: it can make mistakes. Check the quoted evidence before relying on it or sending anything to the vendor."}
+      </Typography>
+    </Stack>
   );
 }
 
@@ -62,6 +75,7 @@ export function ScoreCard({ a, threadId }: { a: Assessment; threadId: string }) 
           </Typography>
         </Stack>
       </Stack>
+      <AiNotice />
     </Card>
   );
 }
@@ -170,6 +184,7 @@ export function QuestionsCard({ a }: { a: Assessment }) {
         ))}
         <Typography sx={{ fontSize: 11.5, color: "var(--text-muted)" }}>* priority question in the official guidance</Typography>
       </Stack>
+      <AiNotice text="Answers are drafted by AI from the vendor's documents and can be wrong. Open the cited page, slide or sheet to confirm." />
     </Card>
   );
 }
@@ -199,7 +214,7 @@ export function EmailCard({ a, threadId, pending, onDecide }: { a: Assessment; t
         <Typography sx={{ ...mono, color: "var(--accent-ink)" }}>Your decision: follow-up email to the vendor</Typography>
       </Stack>
       <Stack spacing={1.25} sx={{ p: 1.75 }}>
-        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>The agent paused here. Review and edit the email; nothing is sent automatically, even after approval.</Typography>
+        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>The agent paused here. This email was drafted by AI and can contain mistakes: review and edit it. Nothing is sent automatically, even after approval.</Typography>
         <TextField label="Subject" size="small" value={subject} onChange={(ev) => setSubject(ev.target.value)} fullWidth />
         <TextField label="Message" value={body} onChange={(ev) => setBody(ev.target.value)} fullWidth multiline minRows={8} maxRows={18}
           slotProps={{ input: { sx: { fontSize: 13.5 } } }} />

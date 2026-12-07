@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.request
 
 
@@ -40,7 +41,20 @@ class LLM:
     def describe(self) -> str:
         return f"{self.model} @ {self.base_url}" if self.enabled else "offline (rule-based agents, no LLM)"
 
-    def chat_json(self, system: str, user: str, timeout: float = 120) -> dict:
+    def chat_json(self, system: str, user: str, timeout: float | None = None) -> dict:
+        """One JSON answer, retried with back-off: long runs survive rate limits, restarts of Ollama and bad JSON."""
+        tries = max(1, int(os.environ.get("QVC_LLM_RETRIES", "4")))
+        timeout = timeout or float(os.environ.get("QVC_LLM_TIMEOUT", "600"))
+        for n in range(tries):
+            try:
+                return self._chat_json(system, user, timeout)
+            except Exception:  # noqa: BLE001
+                if n == tries - 1:
+                    raise
+                time.sleep(min(60, 2 ** (n + 1)))
+        raise RuntimeError("unreachable")
+
+    def _chat_json(self, system: str, user: str, timeout: float) -> dict:
         if self.lc is not None:
             from . import models
             out = models.chat_model(self.lc).invoke([("system", system), ("user", user)])

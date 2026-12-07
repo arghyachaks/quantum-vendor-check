@@ -1,0 +1,9 @@
+{
+ "name": "Acme Cloud (large multi-format sample)",
+ "description": "Fictional SaaS vendor: a 400-page PDF whitepaper, a PowerPoint roadmap and a 3-sheet Excel CBOM with 2,500 rows. Recorded scan, works offline.",
+ "domains": [
+  "acme-cloud.example"
+ ],
+ "mail_domain": "acme-cloud.example",
+ "contact": "security@acme-cloud.example"
+}

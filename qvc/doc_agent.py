@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 
 from .documents import Index, Passage, best_sentence
@@ -19,18 +20,46 @@ For each question return:
 Return JSON: {"answers": {"<question id>": {...}}}"""
 
 
-def answer_phase(phase: dict, index: Index, llm: LLM) -> dict:
-    """Answer all questions of one phase. Returns {qid: answer}."""
-    retrieved = {q["id"]: index.search(q["text"], q["keywords"], k=4) for q in phase["questions"]}
-    if llm.enabled:
+BUDGET = int(os.environ.get("QVC_LLM_CONTEXT_CHARS", "24000"))  # passage text per model call
+
+
+def answer_phase(phase: dict, index: Index, llm: LLM, progress=None) -> dict:
+    """Answer all questions of one phase. Returns {qid: answer}.
+    Large documents: retrieval keeps only the best passages per question, and questions are sent to the model in
+    batches that fit the context budget, so the cost per call stays flat however long the documents are."""
+    k = 6 if len(index.passages) > 2000 else 4
+    retrieved = {q["id"]: index.search(q["text"], q["keywords"], k=k) for q in phase["questions"]}
+    if not llm.enabled:
+        return _answer_offline(phase, retrieved)
+    out: dict = {}
+    batches = _batches(phase["questions"], retrieved)
+    for n, qs in enumerate(batches, 1):
+        sub = {**phase, "questions": qs}
         try:
-            return _answer_with_llm(phase, retrieved, llm)
+            out.update(_answer_with_llm(sub, retrieved, llm))
         except Exception as exc:  # noqa: BLE001 - fall back so the assessment still completes
-            out = _answer_offline(phase, retrieved)
-            for a in out.values():
-                a["note"] = f"LLM unavailable ({exc.__class__.__name__}); rule-based answer"
-            return out
-    return _answer_offline(phase, retrieved)
+            off = _answer_offline(sub, retrieved)
+            for a in off.values():
+                a["note"] = f"Model unavailable ({exc.__class__.__name__}); rule-based answer"
+            out.update(off)
+        if progress and len(batches) > 1:
+            progress(f"{phase['name']}: {n} of {len(batches)} question batches answered")
+    return out
+
+
+def _batches(questions: list, retrieved: dict) -> list[list]:
+    out, cur, used, seen = [], [], 0, set()
+    for q in questions:
+        need = sum(len(p.text) + 40 for _, p in retrieved[q["id"]] if id(p) not in seen)
+        if cur and used + need > BUDGET:
+            out.append(cur)
+            cur, used, seen = [], 0, set()
+        cur.append(q)
+        used += need
+        seen.update(id(p) for _, p in retrieved[q["id"]])
+    if cur:
+        out.append(cur)
+    return out
 
 
 def _answer_offline(phase: dict, retrieved: dict) -> dict:
@@ -105,7 +134,7 @@ def extract_claims(passages: list[Passage]) -> dict:
             if re.search(r"e-?mail|smtp|mail", s) and re.search(r"quantum|ml-kem|hybrid|pqc", s):
                 _set(claims, "email_pq", pos, p, sent)
             if re.search(r"quantum|pqc|ml-kem|ml-dsa|migrat|transition", s):
-                years += [int(y) for y in re.findall(r"\b(20[2-4]\d)\b", s)]
+                years += [int(y) for y in re.findall(r"(?<![\w\-/.])(20[2-4]\d)(?![\w\-/])", s) if int(y) <= 2045]
         for name, pat in alg_patterns.items():
             if re.search(pat, low) and name not in claims["pq_algorithms"]:
                 claims["pq_algorithms"].append(name)

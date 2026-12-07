@@ -22,6 +22,8 @@ export type Work = {
   pending?: { id: string; name: string; args: Record<string, unknown>; description?: string };
   paused?: string; // run id waiting for a person's decision
   decisions: { decision: string; by: string; comment?: string | null }[];
+  progress?: string; // latest progress line from a long step (reading a large document, a batch of questions)
+  seconds?: number;  // elapsed time of a long run (from heartbeats)
 };
 type Step = { id: string; kind: "task" | "subagent"; label: string; detail?: string; agent?: string; status: "running" | "done" | "error"; summary?: string };
 
@@ -36,6 +38,8 @@ const TOOL_LABEL: Record<string, string> = {
   score_readiness: "Scoring readiness",
   submit_follow_up_email: "Follow-up email (needs your decision)",
   get_assessment_summary: "Reading the assessment",
+  list_documents: "Listing the vendor documents",
+  search_documents: "Searching the vendor documents",
 };
 
 function argText(args?: Record<string, unknown>) {
@@ -86,10 +90,19 @@ export function applyEvent(w: Work, e: AgentEvent): Work {
       return { ...w, pending: { id: e.id, name: e.name, args: e.args, description: e.description } };
     case "paused":
       return { ...w, paused: e.run, finished: true };
+    case "progress":
+      return { ...w, progress: e.text };
+    case "heartbeat":
+      return { ...w, seconds: e.seconds };
     case "decision":
       return { ...w, pending: undefined, decisions: [...w.decisions, { decision: e.decision, by: e.by, comment: e.comment }] };
   }
   return w;
+}
+
+export function elapsed(sec: number) {
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+  return h ? `${h} h ${m} min` : `${m} min`;
 }
 
 /** The answer text so far: the final answer, else the live draft that is not working text. */
@@ -139,7 +152,8 @@ export function AgentWork({ w }: { w: Work }) {
       >
         {done ? <CheckRoundedIcon sx={{ fontSize: 13, color: "var(--accent)" }} /> : w.pending ? <Box className="status-dot" sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: "var(--accent)", color: "var(--accent)" }} /> : <CircularProgress size={10} thickness={6} sx={{ color: "var(--accent)" }} />}
         <Typography sx={{ ...small, fontWeight: 600, color: w.pending ? "var(--accent-ink)" : undefined }}>{w.pending ? "Waiting for your decision" : done ? "Worked" : "Working"}</Typography>
-        <Typography sx={{ ...small, color: "text.secondary", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{summary}</Typography>
+        <Typography sx={{ ...small, color: "text.secondary", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{!done && w.progress ? w.progress : summary}</Typography>
+        {!done && w.seconds != null && w.seconds >= 60 && <Typography sx={{ ...small, color: "text.secondary", fontFamily: "var(--font-mono)" }}>{elapsed(w.seconds)}</Typography>}
         <ExpandMoreRoundedIcon sx={{ fontSize: 16, transform: expanded ? "rotate(180deg)" : "none", transition: "transform .15s" }} />
       </ButtonBase>
       {expanded && (

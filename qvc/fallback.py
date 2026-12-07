@@ -27,7 +27,8 @@ def run(thread: dict, prompt: str) -> Iterator[dict]:
     yield {"type": "run", "id": thread["id"], "model": "rule-based (no local model)", "provider": "built-in", "local": True}
     low = prompt.lower()
     domains = [d.lower() for d in DOMAIN.findall(prompt) if not d.lower().endswith((".pdf", ".docx", ".md", ".txt"))]
-    want_sample = any(w in low for w in ("sample", "demo", "northwind", "example"))
+    want_sample = any(w in low for w in ("sample", "demo", "northwind", "example", "acme cloud"))
+    thread["_sample"] = "acme" if any(w in low for w in ("large", "multi-format", "multiformat", "acme")) else "northwind"
     if want_sample or domains or (thread.get("uploads") and any(w in low for w in ("assess", "check", "review"))):
         yield from _assess(thread, prompt, domains, want_sample)
     else:
@@ -83,7 +84,7 @@ def _assess(thread: dict, prompt: str, domains: list[str], sample: bool) -> Iter
     yield todos(0)
     if sample:
         def start():
-            thread["assessment"] = A.sample()
+            thread["assessment"] = A.sample(thread.pop("_sample", "northwind"))
             return f"Sample assessment started for {thread['assessment']['vendor']['name']}."
         yield from _task("load_sample_vendor", start, {})
     else:

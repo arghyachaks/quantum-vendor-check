@@ -10,18 +10,19 @@ from email.parser import BytesParser
 from email.policy import HTTP
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from . import __version__
 from . import assessment as A
-from . import fallback, threads
+from . import fallback, runs, threads
+from .documents import SUPPORTED
 from .report import eml_bytes, pdf_bytes
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = Path(os.environ.get("QVC_WEB", ROOT / "web" / "dist"))
-MAX_UPLOAD = 25 * 1024 * 1024
+MAX_UPLOAD = int(os.environ.get("QVC_MAX_UPLOAD_MB", "1024")) * 1024 * 1024
 DOMAIN = re.compile(r"^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
-DOC_EXT = (".pdf", ".docx", ".txt", ".md", ".html", ".htm")
+DOC_EXT = tuple(SUPPORTED)
 
 
 def clean_domains(raw: str) -> list[str]:
@@ -70,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
     def _body(self) -> bytes:
         n = int(self.headers.get("Content-Length") or 0)
         if n > MAX_UPLOAD:
-            raise ValueError("upload too large (max 25 MB)")
+            raise ValueError(f"upload too large (max {MAX_UPLOAD // 1048576} MB)")
         return self.rfile.read(n)
 
     def _thread(self, tid):
@@ -89,6 +90,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(models.public())
         if path == "/api/threads":
             return self._json(threads.listing())
+        m = re.match(r"^/api/threads/([\w-]+)/runs/([\w-]+)/events$", path)
+        if m:
+            return self._follow(m.group(2), int((parse_qs(urlparse(self.path).query).get("after") or ["0"])[0]))
         m = re.match(r"^/api/threads/([\w-]+)(/[\w.]+)?$", path)
         if m:
             t = self._thread(m.group(1))
@@ -97,9 +101,10 @@ class Handler(BaseHTTPRequestHandler):
             sub = m.group(2) or ""
             a = t.get("assessment")
             if sub == "":
+                r = runs.active_for(t["id"])
                 return self._json({"id": t["id"], "title": t["title"], "messages": t["messages"],
-                                   "uploads": [n for n, _ in t["uploads"]], "assessment": A.snapshot(a),
-                                   "pending": t.get("pending")})
+                                   "uploads": [u["name"] for u in t["uploads"]], "assessment": A.snapshot(a),
+                                   "pending": t.get("pending"), "run": r.info() if r else None})
             if sub == "/report.pdf":
                 if not a or not a.get("score"):
                     return self._err(409, "the report is not ready yet")
@@ -139,7 +144,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": False, "error": f"provider library missing: {exc}"})
                 except Exception as exc:  # noqa: BLE001 - show the provider's message to the person
                     return self._json({"ok": False, "error": f"{exc.__class__.__name__}: {str(exc)[:300]}"})
-            m = re.match(r"^/api/threads/([\w-]+)/(uploads|chat|decide)$", path)
+            m = re.match(r"^/api/threads/([\w-]+)/(uploads|files|chat|decide|stop)$", path)
             if not m:
                 return self._err(404, "not found")
             t = self._thread(m.group(1))
@@ -147,6 +152,12 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if m.group(2) == "uploads":
                 return self._uploads(t)
+            if m.group(2) == "files":
+                return self._file(t)
+            if m.group(2) == "stop":
+                return self._json({"stopped": runs.stop(t["id"])})
+            if runs.active_for(t["id"]):
+                raise ValueError("this conversation is still working; wait for it or press Stop")
             data = json.loads(self._body() or b"{}")
             if m.group(2) == "chat":
                 prompt = str(data.get("prompt", "")).strip()[:4000]
@@ -173,61 +184,95 @@ class Handler(BaseHTTPRequestHandler):
         for part in msg.iter_parts():
             fname = part.get_filename()
             if fname and Path(fname).suffix.lower() in DOC_EXT:
-                name = Path(fname).name
-                data = part.get_payload(decode=True) or b""
-                t["uploads"] = [u for u in t["uploads"] if u[0] != name] + [(name, data)]
-                a = t.get("assessment")
-                if a and not a.get("score"):
-                    a["files"] = [f for f in a["files"] if f[0] != name] + [(name, data)]
-                    a["documents"] = [f[0] for f in a["files"]]
-                added.append(name)
+                added.append(threads.store_upload(t, fname, part.get_payload(decode=True) or b"")["name"])
         threads.save(t)
-        return self._json({"added": added, "uploads": [n for n, _ in t["uploads"]]})
+        return self._json({"added": added, "uploads": [u["name"] for u in t["uploads"]]})
+
+    def _file(self, t):
+        """One document as the raw request body (?name=...), streamed to disk: no size held in memory."""
+        name = threads.safe_name(unquote((parse_qs(urlparse(self.path).query).get("name") or [""])[0]))
+        if Path(name).suffix.lower() not in DOC_EXT:
+            raise ValueError("unsupported file type; use " + ", ".join(sorted(DOC_EXT)))
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > MAX_UPLOAD:
+            raise ValueError(f"file too large (max {MAX_UPLOAD // 1048576} MB)")
+        d = threads.FILES / t["id"]
+        d.mkdir(parents=True, exist_ok=True)
+        tmp = d / f".{name}.part"
+        left = n
+        with tmp.open("wb") as fh:
+            while left > 0:
+                chunk = self.rfile.read(min(1 << 20, left))
+                if not chunk:
+                    break
+                fh.write(chunk)
+                left -= len(chunk)
+        if left:
+            tmp.unlink(missing_ok=True)
+            raise ValueError("the upload was interrupted")
+        threads.store_upload(t, name, src=tmp)
+        threads.save(t)
+        return self._json({"added": [name], "uploads": [u["name"] for u in t["uploads"]]})
 
     def _stream(self, t: dict, prompt: str | None = None, decision: dict | None = None):
+        """Start the turn as a background run, then stream it. If this connection drops the run carries on."""
+        if prompt is not None:
+            t["messages"].append({"role": "user", "text": prompt})
+            if t["title"] == "New conversation":
+                t["title"] = prompt[:70]
+            t["messages"].append({"role": "assistant", "text": "", "events": [], "running": True})
+        elif t["messages"]:
+            t["messages"][-1]["running"] = True
+        msg = t["messages"][-1]
+
+        def work(run):
+            if decision is not None:
+                yield {"type": "decision", "decision": decision["decision"], "by": "you", "comment": decision.get("comment")}
+            yield from self._events(t, prompt, decision, run)
+
+        def on_event(run, ev):
+            if ev["type"] not in ("token", "heartbeat", "progress"):
+                msg.setdefault("events", []).append(ev)
+            if ev["type"] == "answer":
+                msg["text"] = ev["text"]
+            if ev["type"] in ("run", "resume") and t.get("assessment"):
+                t["assessment"]["model"] = ev.get("model", "")
+
+        def on_end(run, status):
+            msg["running"] = False
+            msg["run"] = run.id
+            msg["status"] = status
+
+        try:
+            run = runs.start(t, "decision" if decision else "chat", work, on_event, on_end)
+        except ValueError:
+            msg["running"] = False
+            raise
+        msg["run"] = run.id
+        threads.save(t)
+        self._follow(run.id, 0)
+
+    def _follow(self, run_id: str, after: int):
+        run = runs.get(run_id)
+        if run is None:
+            evs = runs.replay(run_id, after)
+            body = "".join(json.dumps(e, default=str) + "\n" for e in evs).encode()
+            return self._send(200, body, "application/x-ndjson")
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson")
         self.send_header("Cache-Control", "no-cache")
         self.send_header("X-Accel-Buffering", "no")
         self.end_headers()
-        events: list[dict] = []
-
-        def emit(ev: dict):
-            if ev.get("type") != "token":
-                events.append(ev)
-            self.wfile.write((json.dumps(ev, default=str) + "\n").encode())
-            self.wfile.flush()
-
-        if prompt is not None:
-            t["messages"].append({"role": "user", "text": prompt})
-            if t["title"] == "New conversation":
-                t["title"] = prompt[:70]
-        else:
-            emit({"type": "decision", "decision": decision["decision"], "by": "you", "comment": decision.get("comment")})
         try:
-            for ev in self._events(t, prompt, decision):
-                emit(ev)
-        except (BrokenPipeError, ConnectionResetError):
-            pass
-        except Exception as exc:  # noqa: BLE001
-            traceback.print_exc()
-            try:
-                emit({"type": "error", "message": f"{exc.__class__.__name__}: {exc}"})
-            except (BrokenPipeError, ConnectionResetError):
-                pass
-        answer = next((e["text"] for e in reversed(events) if e["type"] == "answer"), "")
-        run_ev = next((e for e in events if e["type"] in ("run", "resume")), None)
-        if t.get("assessment") and run_ev:
-            t["assessment"]["model"] = run_ev.get("model", "")
-        if prompt is not None:
-            t["messages"].append({"role": "assistant", "text": answer, "events": events})
-        elif t["messages"]:
-            last = t["messages"][-1]
-            last["events"] = last.get("events", []) + events
-            last["text"] = answer or last.get("text", "")
-        threads.save(t)
+            self.wfile.write((json.dumps({"type": "attached", "run": run.id, "status": run.status}) + "\n").encode())
+            self.wfile.flush()
+            for ev in run.follow(after):
+                self.wfile.write((json.dumps(ev, default=str) + "\n").encode())
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass  # the browser went away; the run continues in the background
 
-    def _events(self, t, prompt, decision):
+    def _events(self, t, prompt, decision, run=None):
         eng = engine()
         use_agent = eng["mode"] == "agent" and not (t.get("pending") or {}).get("fallback")
         if decision is not None:
@@ -237,7 +282,7 @@ class Handler(BaseHTTPRequestHandler):
                 from . import agent
                 inputs = agent.resume_input(t, decision["decision"], decision.get("subject", ""),
                                             decision.get("body", ""), decision.get("comment", ""))
-                yield from agent.run(t, inputs)
+                yield from agent.run(t, inputs, run)
             else:
                 yield from fallback.decide(t, decision["decision"], decision.get("subject", ""), decision.get("body", ""))
             return
@@ -245,7 +290,7 @@ class Handler(BaseHTTPRequestHandler):
             from . import agent
             got_answer = False
             try:
-                for ev in agent.run(t, {"messages": [{"role": "user", "content": prompt}]}):
+                for ev in agent.run(t, {"messages": [{"role": "user", "content": prompt}]}, run):
                     got_answer = got_answer or ev["type"] in ("answer", "paused")
                     yield ev
                 return
@@ -275,7 +320,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(host: str = "127.0.0.1", port: int = 8090) -> None:
+    runs.recover()
     httpd = ThreadingHTTPServer((host, port), Handler)
+    httpd.daemon_threads = True
     e = engine()
     print(f"Quantum Vendor Check {__version__}\n  open   http://localhost:{port}\n"
           f"  agent  {'Deep Agent on ' + e['label'] + ' / ' + e['model'] if e['mode'] == 'agent' else 'built-in rules (' + e['reason'] + ')'}\n"

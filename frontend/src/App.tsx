@@ -12,13 +12,16 @@ import { api } from "./api";
 import { AgentWork, answerText, applyEvent, emptyWork, type Work } from "./AgentWork";
 import { EmailCard, FindingsCard, QuestionsCard, ScanCard, ScoreCard } from "./cards";
 import { SettingsDialog } from "./SettingsDialog";
-import type { Assessment, Ev, Message, Status, ThreadItem } from "./types";
+import type { Assessment, Ev, Message, Status, Thread, ThreadItem } from "./types";
+
+const ACCEPT = ".pdf,.docx,.pptx,.xlsx,.xlsm,.xls,.csv,.tsv,.txt,.md,.html,.htm";
+const QUIET = new Set(["attached"]);
 
 type Msg = Message & { pending?: boolean };
 
 const IDEAS = [
-  ["Run the sample assessment", "Assess cloudflare.com", "What should I ask my vendors?", "Assess github.com"],
-  ["Assess microsoft.com", "Why does 'harvest now, decrypt later' matter?", "Assess google.com and gmail.com", "Run the sample assessment"],
+  ["Run the sample assessment", "Run the large multi-format sample", "Assess cloudflare.com", "What should I ask my vendors?"],
+  ["Run the large multi-format sample", "Assess microsoft.com", "Why does 'harvest now, decrypt later' matter?", "Assess google.com and gmail.com"],
 ];
 
 function tidy(t: string) {
@@ -58,6 +61,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [ideas, setIdeas] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [uploading, setUploading] = useState("");
   const abort = useRef<AbortController | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -73,12 +77,40 @@ export default function App() {
   useEffect(() => { if (msgs.length) end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs]);
 
   async function open(id: string) {
-    if (busy) return;
+    abort.current?.abort();
     const t = await api.thread(id);
     setTid(t.id); setMsgs(t.messages); setAssessment(t.assessment); setPending(Boolean(t.pending)); setUploads(t.uploads); setError("");
+    setBusy(false);
+    if (t.run) void reattach(t);
+  }
+  /** The run keeps working on the server without the browser: pick it up where this screen left off. */
+  async function reattach(t: Thread) {
+    const last = t.messages[t.messages.length - 1];
+    if (!t.run || !last) return;
+    const seen = (last.events ?? []).reduce((n, e) => Math.max(n, typeof e.seq === "number" ? e.seq + 1 : n), 0);
+    setBusy(true);
+    setMsgs((m) => [...m.slice(0, -1), { ...m[m.length - 1], pending: true }]);
+    const ctrl = new AbortController();
+    abort.current = ctrl;
+    try { await api.follow(t.id, t.run.id, seen, onEvent, ctrl.signal); } catch (err) { if (!ctrl.signal.aborted) setError((err as Error).message); }
+    if (ctrl.signal.aborted) return;
+    const fresh = await api.thread(t.id).catch(() => null);
+    if (fresh) { setMsgs(fresh.messages); setAssessment(fresh.assessment); setPending(Boolean(fresh.pending)); }
+    setBusy(false);
+    refreshList();
+  }
+  // a run can outlive a dropped connection: if the stream ends while the server is still working, re-attach
+  async function settle(id: string) {
+    const t = await api.thread(id).catch(() => null);
+    if (t?.run) return reattach(t);
+    if (t) { setMsgs(t.messages); setAssessment(t.assessment); setPending(Boolean(t.pending)); }
+  }
+  async function stop() {
+    if (tid) await api.stop(tid).catch(() => undefined);
   }
   function reset() {
-    if (busy) return;
+    abort.current?.abort();
+    setBusy(false);
     setTid(null); setMsgs([]); setAssessment(null); setPending(false); setUploads([]); setError(""); setInput("");
   }
   async function ensureThread() {
@@ -88,6 +120,7 @@ export default function App() {
     return id;
   }
   const onEvent = (e: Ev) => {
+    if (QUIET.has(e.type)) return;
     if (e.type === "assessment") setAssessment(e.data as Assessment);
     if (e.type === "approval") setPending(true);
     if (e.type === "decision") setPending(false);
@@ -103,16 +136,18 @@ export default function App() {
     setMsgs((m) => [...m, { role: "user", text: prompt }, { role: "assistant", text: "", events: [], pending: true }]);
     const ctrl = new AbortController();
     abort.current = ctrl;
+    let id = tid;
     try {
-      const id = await ensureThread();
+      id = await ensureThread();
       await api.chat(id, prompt, onEvent, ctrl.signal);
     } catch (err) {
       if (!ctrl.signal.aborted) setError((err as Error).message);
-    } finally {
-      setMsgs((m) => [...m.slice(0, -1), { ...m[m.length - 1], pending: false }]);
-      setBusy(false);
-      refreshList();
     }
+    if (ctrl.signal.aborted) return;
+    setMsgs((m) => [...m.slice(0, -1), { ...m[m.length - 1], pending: false }]);
+    setBusy(false);
+    refreshList();
+    if (id) void settle(id);
   }
   async function decide(d: { decision: string; subject?: string; body?: string; comment?: string }) {
     if (!tid) return;
@@ -122,25 +157,29 @@ export default function App() {
       setMsgs((m) => [...m.slice(0, -1), { ...m[m.length - 1], pending: false }]);
       setBusy(false);
       refreshList();
+      void settle(tid);
     }
   }
   async function attach(files: FileList | null) {
     if (!files?.length) return;
     try {
       const id = await ensureThread();
-      const r = await api.upload(id, Array.from(files));
+      const list = Array.from(files);
+      const r = await api.upload(id, list, (name, i) => setUploading(`Uploading ${name}${list.length > 1 ? ` (${i + 1} of ${list.length})` : ""}…`));
       setUploads(r.uploads);
     } catch (err) { setError((err as Error).message); }
+    setUploading("");
     if (fileRef.current) fileRef.current.value = "";
   }
 
   const lastWithAssessment = (() => { for (let i = msgs.length - 1; i >= 0; i--) if (snapOf(msgs[i].events)) return i; return -1; })();
   const home = msgs.length === 0;
 
-  const fileInput = <input ref={fileRef} type="file" multiple hidden accept=".pdf,.docx,.txt,.md,.html,.htm" onChange={(e) => attach(e.target.files)} />;
-  const uploadChips = uploads.length > 0 && (
+  const fileInput = <input ref={fileRef} type="file" multiple hidden accept={ACCEPT} onChange={(e) => attach(e.target.files)} />;
+  const uploadChips = (uploads.length > 0 || uploading) && (
     <Stack direction="row" spacing={0.75} sx={{ flexWrap: "wrap", rowGap: 0.75 }}>
       {uploads.map((u) => <Chip key={u} size="small" icon={<DescriptionOutlinedIcon sx={{ fontSize: 15 }} />} label={u} sx={{ bgcolor: "var(--bg-pill)" }} />)}
+      {uploading && <Chip size="small" label={uploading} sx={{ bgcolor: "var(--accent-soft)", color: "var(--accent-ink)" }} />}
     </Stack>
   );
 
@@ -168,6 +207,7 @@ export default function App() {
               <ButtonBase key={t.id} onClick={() => open(t.id)} sx={{ width: "100%", justifyContent: "space-between", textAlign: "left", px: 1.25, py: 1, borderRadius: "10px", gap: 1, mb: 0.25,
                 bgcolor: t.id === tid ? "var(--accent-soft)" : "transparent", "&:hover": { bgcolor: t.id === tid ? "var(--accent-soft)" : "var(--bg-muted)" } }}>
                 <Typography sx={{ fontSize: 13.5, fontWeight: t.id === tid ? 600 : 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{t.title}</Typography>
+                {t.running && <Tooltip title="Still working in the background"><Box className="status-dot" sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: "var(--accent)", color: "var(--accent)", flexShrink: 0 }} /></Tooltip>}
                 {t.score != null && <Box sx={{ fontSize: 11.5, fontWeight: 700, px: 0.9, py: 0.2, borderRadius: 99, bgcolor: "var(--bg-pill)", color: "var(--text-secondary)" }}>{t.score} · {t.grade}</Box>}
               </ButtonBase>
             ))}
@@ -207,6 +247,9 @@ export default function App() {
                   </Stack>
                 </Box>
                 {error && <Typography sx={{ fontSize: 13, color: "var(--bad)", mt: 1.5 }}>{error}</Typography>}
+                <Typography sx={{ fontSize: 12, color: "var(--text-muted)", mt: 1.25 }}>
+                  Reads PDF, Word, PowerPoint, Excel (every sheet), CSV and text, including very large files. AI can make mistakes: check important information.
+                </Typography>
 
                 <Stack direction="row" spacing={1} justifyContent="center" sx={{ mt: 2.5, flexWrap: "wrap", rowGap: 1 }}>
                   {IDEAS[ideas].map((q) => (
@@ -271,12 +314,15 @@ export default function App() {
                       placeholder={pending ? "Decide on the follow-up email above to continue…" : "Ask about this vendor, or assess another one"}
                       onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
                       sx={{ fontSize: 15, py: 0.9, px: 0.75 }} inputProps={{ "aria-label": "Message" }} />
-                    <IconButton aria-label={busy ? "Stop" : "Send"} onClick={() => (busy ? abort.current?.abort() : void send())} disabled={!busy && (!input.trim() || pending)}
+                    <IconButton aria-label={busy ? "Stop the agent" : "Send"} title={busy ? "Stop the agent (work done so far is kept)" : undefined} onClick={() => (busy ? void stop() : void send())} disabled={!busy && (!input.trim() || pending)}
                       sx={{ bgcolor: "var(--accent)", color: "#fff", width: 40, height: 40, borderRadius: "12px", "&:hover": { bgcolor: "var(--accent-ink)" }, "&.Mui-disabled": { bgcolor: "var(--bg-pill)", color: "var(--text-muted)" } }}>
                       {busy ? <StopRoundedIcon fontSize="small" /> : <ArrowUpwardRoundedIcon fontSize="small" />}
                     </IconButton>
                   </Stack>
-                  <Typography sx={{ fontSize: 11.5, color: "var(--text-muted)", mt: 0.75, textAlign: "center" }}>Agents propose, you decide. Nothing is ever sent to a vendor automatically.</Typography>
+                  <Typography sx={{ fontSize: 11.5, color: "var(--text-muted)", mt: 0.75, textAlign: "center" }}>
+                    Quantum Vendor Check is AI and can make mistakes. Check important information. Nothing is ever sent to a vendor automatically.
+                    {busy && " Long runs keep going if you close this page."}
+                  </Typography>
                 </Box>
               </Box>
             </>

@@ -28,9 +28,15 @@ def _req(url, data=None, ctype="application/json"):
         return r.read()
 
 
+NOISE = ("attached", "heartbeat", "progress")
+
+
+def _events(raw):
+    return [e for e in (json.loads(x) for x in raw.decode().splitlines() if x.strip()) if e["type"] not in NOISE]
+
+
 def _chat(base, tid, prompt):
-    raw = _req(f"{base}/api/threads/{tid}/chat", json.dumps({"prompt": prompt}).encode())
-    return [json.loads(x) for x in raw.decode().splitlines() if x.strip()]
+    return _events(_req(f"{base}/api/threads/{tid}/chat", json.dumps({"prompt": prompt}).encode()))
 
 
 def test_sample_conversation_with_approval():
@@ -57,7 +63,7 @@ def test_sample_conversation_with_approval():
         except urllib.error.HTTPError as e:
             assert e.code == 409
         raw = _req(f"{base}/api/threads/{tid}/decide", json.dumps({"decision": "edit", "subject": "S", "body": "B"}).encode())
-        evs2 = [json.loads(x) for x in raw.decode().splitlines()]
+        evs2 = _events(raw)
         assert evs2[0]["type"] == "decision" and any(e["type"] == "answer" for e in evs2)
         assert b"Subject: S" in _req(f"{base}/api/threads/{tid}/email.eml")
         assert len(_req(f"{base}/api/threads/{tid}/report.pdf")) > 2000

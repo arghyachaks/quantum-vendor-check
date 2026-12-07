@@ -16,14 +16,16 @@ from . import assessment as A
 from . import models
 from .stream import Mapper, line, plan_first, share_thinking, subagent_cap
 
-MAX_STEPS = int(os.environ.get("QVC_MAX_STEPS", "60"))
+MAX_STEPS = int(os.environ.get("QVC_MAX_STEPS", "1000"))   # graph steps per turn (long runs need many)
+NUDGES = int(os.environ.get("QVC_MAX_NUDGES", "8"))
 
 PROMPT = """You are Quantum Vendor Check, an assistant that assesses a vendor's post-quantum cryptography (PQC)
 readiness against the 31 official NSA / CISA / ASD vendor questions. The person sees every step you take.
 
 To assess a vendor:
 1. Call share_thinking first with a short summary and a plan (do not list share_thinking itself in the plan).
-2. start_assessment with the vendor name and websites (or load_sample_vendor if they ask for the sample/demo).
+2. start_assessment with the vendor name and websites (or load_sample_vendor if they ask for the sample/demo;
+   use sample="acme" when they ask for the large or multi-format sample).
 3. scan_vendor to probe the vendor's websites and mail servers live.
 4. Start one `document-analyst` sub-agent for EACH phase: locate, assess, triage, implement, communicate.
    Give each one only its phase id. They run in parallel.
@@ -31,8 +33,11 @@ To assess a vendor:
 6. submit_follow_up_email. A person reviews it before anything happens; never claim it was sent.
 7. Finish with a short plain-English summary: score, the two or three most important findings, next step.
 
-For other questions, answer briefly using get_assessment_summary. Never invent scan results, answers or scores:
-only report what the tools returned. Do not use file tools. Use plain text, no markdown headings."""
+For other questions, answer briefly using get_assessment_summary, list_documents or search_documents (which
+searches every attached document, including large PDFs, slide decks and spreadsheets, and returns quotes with
+page, slide or sheet references). If the person says "continue", call get_assessment_summary and carry on from the
+first unfinished step. Never invent scan results, answers or scores: only report what the tools returned.
+Do not use file tools. Use plain text, no markdown headings."""
 
 ANALYST = """You review a vendor's documents for ONE phase of the official post-quantum vendor questions.
 Call review_documents once with the phase id you were given, then reply with a 2-3 line summary of what is
@@ -51,15 +56,28 @@ _SAVER = None
 
 
 def _saver():
+    """Durable checkpoints (SQLite under ./data) so a long run's conversation survives a restart; in-memory otherwise."""
     global _SAVER
     if _SAVER is None:
-        from langgraph.checkpoint.memory import InMemorySaver
-        _SAVER = InMemorySaver()
+        try:
+            import sqlite3
+
+            from langgraph.checkpoint.sqlite import SqliteSaver
+            from .threads import BASE
+            BASE.mkdir(parents=True, exist_ok=True)
+            _SAVER = SqliteSaver(sqlite3.connect(str(BASE / "checkpoints.sqlite"), check_same_thread=False))
+        except ImportError:
+            from langgraph.checkpoint.memory import InMemorySaver
+            _SAVER = InMemorySaver()
     return _SAVER
 
 
-def tools_for(thread: dict) -> tuple[list, list]:
+def tools_for(thread: dict, run=None) -> tuple[list, list]:
     """Tools bound to one conversation. Returns (supervisor tools, analyst tools)."""
+
+    def progress(text: str) -> None:
+        if run is not None:
+            run.emit({"type": "progress", "text": text})
 
     def current() -> dict:
         a = thread.get("assessment")
@@ -80,9 +98,10 @@ def tools_for(thread: dict) -> tuple[list, list]:
         return (f"Assessment started for {vendor['name']}. Websites: {', '.join(domains) or 'none'}. "
                 f"Documents: {', '.join(a['documents']) or 'none attached'}.")
 
-    def load_sample_vendor() -> str:
-        """Start the built-in sample assessment (fictional vendor Northwind Payments, recorded scan, two documents)."""
-        thread["assessment"] = A.sample()
+    def load_sample_vendor(sample: str = "northwind") -> str:
+        """Start a built-in sample assessment with a recorded scan. sample: "northwind" (fictional payments vendor,
+        two short documents) or "acme" (large multi-format sample: 400-page PDF, PowerPoint deck, 3-sheet Excel CBOM)."""
+        thread["assessment"] = A.sample("acme" if "acme" in sample.lower() or "large" in sample.lower() else "northwind")
         a = thread["assessment"]
         return f"Sample assessment started for {a['vendor']['name']} with documents: {', '.join(a['documents'])}."
 
@@ -93,7 +112,7 @@ def tools_for(thread: dict) -> tuple[list, list]:
     def review_documents(phase: str) -> str:
         """Answer the official questions of ONE phase from the vendor's documents, with quoted evidence.
         phase: one of locate, assess, triage, implement, communicate."""
-        return A.review(current(), phase)
+        return A.review(current(), phase, progress=progress)
 
     def compare_claims_with_scan() -> str:
         """Compare what the vendor's documents claim with what the scan observed; list contradictions and gaps."""
@@ -115,15 +134,34 @@ def tools_for(thread: dict) -> tuple[list, list]:
         """The current assessment's vendor, scan, score, findings and email status."""
         return A.summary(thread.get("assessment"))
 
+    def list_documents() -> str:
+        """The vendor documents attached: type, pages / slides / sheets, size, and any reading problems."""
+        a = thread.get("assessment")
+        if a is None:
+            return "Attached: " + (", ".join(u["name"] for u in thread.get("uploads", [])) or "none")
+        return A.documents_overview(a)
+
+    def search_documents(query: str, limit: int = 6) -> str:
+        """Search all attached vendor documents (PDF, Word, PowerPoint, Excel sheets, CSV, text). Returns the best
+        matching passages with document and page / slide / sheet-and-row references. Quote these when answering."""
+        a = thread.get("assessment")
+        if a is None:
+            return "Start an assessment first so the attached documents are indexed."
+        hits = A.index(a, progress).search(query, [query.lower()], k=max(1, min(int(limit), 12)))
+        if not hits:
+            return "No matching passage."
+        return "\n\n".join(f"[{p.ref()}]\n{p.text[:700]}" for _, p in hits)
+
     sup = [share_thinking, start_assessment, load_sample_vendor, scan_vendor, review_documents,
-           compare_claims_with_scan, score_readiness, submit_follow_up_email, get_assessment_summary]
+           compare_claims_with_scan, score_readiness, submit_follow_up_email, get_assessment_summary,
+           list_documents, search_documents]
     return sup, [review_documents]
 
 
-def build(thread: dict) -> Any:
+def build(thread: dict, run=None) -> Any:
     from deepagents import create_deep_agent
 
-    sup, analyst = tools_for(thread)
+    sup, analyst = tools_for(thread, run)
     model = models.chat_model()
     return create_deep_agent(
         model=model,
@@ -139,32 +177,41 @@ def build(thread: dict) -> Any:
     )
 
 
-NUDGE = ("Continue the assessment where you stopped. Next: compare_claims_with_scan, then score_readiness, then "
-         "submit_follow_up_email. Then give your short summary.")
+NUDGES_DEFAULT = NUDGES
 
 
 def _next_nudge(thread: dict) -> str | None:
-    """What to tell a model that stopped without an answer (small local models sometimes do), or None."""
+    """One concrete next step for a model that stopped without an answer (small local models sometimes do).
+    Naming the exact tool and argument works far better than a generic 'continue' on long runs."""
     a = thread.get("assessment")
     if not a:
         return "Please answer the person's last message briefly."
-    if a.get("score") is None or (a.get("email") or {}).get("status") == "awaiting_approval":
-        return NUDGE
+    done = set(a.get("answers") or {})
+    for ph in a["questions"]["phases"]:
+        if any(q["id"] not in done for q in ph["questions"]):
+            return (f"Continue the assessment. Next step: call review_documents with phase=\"{ph['id']}\" "
+                    "(or start a document-analyst sub-agent with that phase). Do not repeat finished steps.")
+    if a.get("findings") is None:
+        return "Continue the assessment. Next step: call compare_claims_with_scan."
+    if a.get("score") is None:
+        return "Continue the assessment. Next step: call score_readiness."
+    if (a.get("email") or {}).get("status") == "awaiting_approval":
+        return "Continue the assessment. Next step: call submit_follow_up_email."
     return "Give the person your short summary of the assessment now: score, the most important findings, next step."
 
 
-def run(thread: dict, inputs: Any) -> Iterator[dict]:
+def run(thread: dict, inputs: Any, bg_run=None) -> Iterator[dict]:
     """Stream harness events for one turn (a new message, or a Command(resume=...) after a decision).
-    If the model stops without answering, nudge it to carry on (at most twice) before giving up."""
+    If the model stops without answering, nudge it to carry on (QVC_MAX_NUDGES times) before giving up."""
     t0 = time.monotonic()
     mapper = Mapper()
     mapper.call_names.update(thread.get("seed_calls", {}))
     mapper.seen_calls.update(thread.get("seed_calls", {}))
-    agent = build(thread)
+    agent = build(thread, bg_run)
     st = models.public()
     yield {"type": "run", "id": thread["id"], "model": st["model"], "provider": st["label"], "local": st["local"]}
     cfg = {"recursion_limit": MAX_STEPS, "configurable": {"thread_id": thread["id"]}}
-    for attempt in range(3):
+    for attempt in range(NUDGES + 1):
         for ns, mode, data in agent.stream(inputs, cfg, stream_mode=["updates", "messages"], subgraphs=True):
             for ev in mapper.feed(tuple(ns), mode, data):
                 yield ev
@@ -173,7 +220,7 @@ def run(thread: dict, inputs: Any) -> Iterator[dict]:
         if mapper.interrupted is not None or mapper.answer:
             break
         nudge = _next_nudge(thread)
-        yield {"type": "thinking", "text": "The model paused without an answer; asking it to continue."}
+        yield {"type": "thinking", "text": "The model paused without an answer; asking it to continue: " + nudge.split("Next step: ")[-1]}
         inputs = {"messages": [{"role": "user", "content": nudge}]}
     usage = {"type": "usage", "tokensIn": mapper.tokens_in, "tokensOut": mapper.tokens_out, "costUsd": 0,
              "toolCalls": mapper.tool_calls, "subagents": mapper.subagents, "ms": int((time.monotonic() - t0) * 1000)}
