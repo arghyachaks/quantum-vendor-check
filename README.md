@@ -1,17 +1,38 @@
 # Quantum Vendor Check
 
-**Ask an AI agent whether a vendor is ready for post-quantum cryptography, and watch every step it takes.**
+**Ask an AI agent whether a vendor is ready for post-quantum cryptography, against the official NSA · CISA · ASD vendor questionnaire, and watch every step it takes.**
 
-On 2 December 2026 the NSA told organisations to *"immediately accelerate"* the move to post-quantum cryptography (PQC), and NSA, CISA and ASD published [*Post-quantum questions to ask your vendors*](https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors). Banks, insurers and government suppliers now have to assess hundreds of vendors. Quantum Vendor Check does one in minutes:
+[![Watch the 2-minute video](docs/media/poster.jpg)](https://arghyachaks.github.io/quantum-vendor-check/)
+
+▶ **[Watch the 2-minute video](https://arghyachaks.github.io/quantum-vendor-check/)** · [download the video](docs/media/quantum-vendor-check-2min.mp4) · [LinkedIn carousel (PDF)](docs/media/linkedin-carousel.pdf) · [example report (PDF)](examples/acme-cloud-pqc-readiness-report.pdf)
+
+On 2 December 2026 the NSA told organisations to *"immediately accelerate"* the move to post-quantum cryptography (PQC), and NSA, CISA and ASD published [*Post-quantum questions to ask your vendors*](https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors). Banks, insurers and government suppliers now have to assess hundreds of vendors. Quantum Vendor Check runs a quick check in minutes, or deep research for hours across thousands of pages when you need it, with **any LLM you like**:
 
 - **Live scan:** it probes the vendor's websites and mail servers and shows which accept post-quantum key exchange (`X25519MLKEM768` and others), the TLS version, and the certificate algorithm.
 - **Document review:** it answers the **31 official vendor questions** from the vendor's own documents: **PDF, Word, PowerPoint (slides and speaker notes), Excel (every sheet, .xlsx and .xls), CSV**, text, Markdown and HTML. Every answer quotes its evidence with the document and its **page, slide, or sheet and rows**. Large files are fine: a 1,500-page PDF or a 100,000-row inventory is read once, cached, and searched in milliseconds.
 - **Contradiction check:** it compares what the vendor *claims* with what the scan *observes*, for example "claims post-quantum TLS everywhere, but `api.` is classical only".
 - **Score and report:** it scores readiness from 0 to 100 and produces a **professional PDF report** (cover, contents, executive summary, numbered sections and sub-sections, charts, evidence tables, appendices) and drafts a follow-up email.
-- **Runs for hours:** the agent works in the background. Close the tab, lose the network or open it on another device: the run carries on, and the page picks it up where it is. You can stop it at any time and say "continue" later.
+- **Minutes or hours:** a quick check, or deep research for hours. The agent works in the background. Close the tab, lose the network or open it on another device: the run carries on, and the page picks it up where it is. You can stop it at any time and say "continue" later.
 - **You stay in control:** the agent **pauses** until you approve, edit or reject the email. Nothing is ever sent automatically.
 
 It is conversational: type *"Assess acme.com"*, attach documents with the paperclip, then ask follow-up questions in the same chat.
+
+## Built on the official guidance
+
+Quantum Vendor Check is built around what the governing bodies ask organisations to do, and shows its evidence so every result can be checked.
+
+![Built on the official guidance](docs/media/poster-guidance.jpg)
+
+| Governing body and guidance | What it asks for | How the app follows it |
+|---|---|---|
+| **NSA · CISA · ASD**: [*Post-quantum questions to ask your vendors*](https://www.cyber.gov.au/business-government/secure-design/quantum/post-quantum-questions-to-ask-your-vendors) (Nov 2026) | Vendor-neutral questions for procurement, contract renewals and ongoing vendor assurance | All **31 questions**, in their five phases (locate, assess, triage, implement, communicate), answered from the vendor's documents with page, slide or sheet evidence; priority questions weigh double |
+| **NIST [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)** | ML-KEM key establishment and ML-DSA signatures | Live TLS 1.3 probe for hybrid ML-KEM groups (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`); detects ML-DSA certificates |
+| **NIST [IR 8547](https://csrc.nist.gov/pubs/ir/8547/final)** (final, Oct 2026) | Quantum-vulnerable public-key algorithms deprecated after 2030, disallowed after 2035 | Flags vendor roadmaps that keep RSA or ECC after 2030 |
+| **NSA** advisory, [2 Dec 2026](https://www.csoonline.com/article/4256210/nsa-urges-immediate-post-quantum-shift-after-ai-labs-report-cryptography-breakthroughs.html), and **CNSA 2.0** | "Immediately accelerate" the transition; build quantum resistance into purchases | Evidence-backed vendor assessments for procurement and renewals, with a follow-up to the vendor |
+| **EU** [Coordinated Implementation Roadmap](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography) · **UK NCSC** [migration timelines](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) | High-risk use cases by end of 2030 (EU); discovery by 2028, priority migration by 2031, all by 2035 (UK) | Checks every vendor timeline against 2030 and reports the gap |
+| **Human oversight** | Accountable decisions | A person approves, edits or rejects every follow-up; nothing is sent automatically; every result and every PDF page says it is AI-generated and can contain mistakes |
+
+*Aligned with public guidance. Quantum Vendor Check is an independent open-source tool and is not certified or endorsed by any agency.*
 
 ## How the agent works
 
@@ -28,7 +49,7 @@ Quantum Vendor Check runs on a **LangChain Deep Agents** harness that keeps ever
 | **Safety net** | If the model stalls, the agent nudges it to continue; if no model is available, built-in rules finish the job, so a demo never fails |
 | **Honest about AI** | Every result card, the email and every page of the PDF say that the content is AI-generated and can contain mistakes, with the evidence to check it |
 
-### Any model
+### Use any LLM you like
 
 Choose the model in **Settings** (the model chip at the top right). The supervisor, the sub-agents and the document analysis all use it.
 
