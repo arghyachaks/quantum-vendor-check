@@ -4,6 +4,8 @@
 
 [![Watch the 2-minute video](docs/media/poster.jpg)](https://arghyachaks.github.io/quantum-vendor-check/)
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-F26A1B.svg)](LICENSE)
+
 ▶ **[Watch the 2-minute video](https://arghyachaks.github.io/quantum-vendor-check/)** · [download the video](docs/media/quantum-vendor-check-2min.mp4) · [LinkedIn carousel (PDF)](docs/media/linkedin-carousel.pdf) · [example report (PDF)](examples/acme-cloud-pqc-readiness-report.pdf)
 
 On 2 December 2026 the NSA told organisations to *"immediately accelerate"* the move to post-quantum cryptography (PQC), and NSA, CISA and ASD published [*Post-quantum questions to ask your vendors*](https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors). Banks, insurers and government suppliers now have to assess hundreds of vendors. Quantum Vendor Check runs a quick check in minutes, or deep research for hours across thousands of pages when you need it, with **any LLM you like**:
@@ -200,4 +202,6 @@ cd frontend && npm install && npm run dev
 
 ## License
 
-Apache 2.0. Independent project by Arghya Chakraborty.
+Licensed under the [Apache License, Version 2.0](LICENSE). Copyright 2026 Arghya Chakraborty; see [NOTICE](NOTICE).
+
+An independent project, not affiliated with, certified or endorsed by any government agency.

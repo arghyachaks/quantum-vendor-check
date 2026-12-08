@@ -1,0 +1,10 @@
+Quantum Vendor Check
+Copyright 2026 Arghya Chakraborty
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The vendor questions in config/ are based on "Post-quantum questions to ask your vendors",
+published by the Australian Signals Directorate with NSA and CISA. This project is independent
+and is not affiliated with, certified or endorsed by any government agency.
+
+The sample vendors in samples/ and examples/ are fictional.
