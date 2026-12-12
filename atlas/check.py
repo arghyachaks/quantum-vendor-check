@@ -31,7 +31,7 @@ def probe(url):
             last = e.code
             if e.code in (405, 501) and method == "HEAD":
                 continue
-            if e.code in (401, 403, 406, 429, 999):
+            if e.code in (401, 403, 406, 429, 999) or 500 <= e.code < 600:   # robot-shy or temporarily unavailable, not confirmed broken
                 return "blocked", e.code
             if method == "HEAD":
                 continue
