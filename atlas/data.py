@@ -228,4 +228,18 @@ RESOURCES = [
  ("Post-quantum questions to ask your vendors", "NSA · CISA · ASD vendor questionnaire", "https://www.cyber.gov.au/business-government/secure-design/quantum/post-quantum-questions-to-ask-your-vendors"),
  ("Cloudflare Radar: post-quantum", "Live share of HTTPS traffic using post-quantum key exchange", "https://radar.cloudflare.com/post-quantum"),
 ]
+REGULATIONS = [
+ # (region, body, title, what it means, key dates, url)
+ ("United States", "NIST", "FIPS 203 · 204 · 205", "The post-quantum standards: ML-KEM for key exchange, ML-DSA and SLH-DSA for signatures.", "Final, Aug 2024", "https://csrc.nist.gov/pubs/fips/203/final"),
+ ("United States", "NIST", "IR 8547: Transition to PQC Standards", "Quantum-vulnerable public-key algorithms (RSA, ECC) are deprecated, then disallowed.", "Deprecated after 2030 · disallowed after 2035", "https://csrc.nist.gov/pubs/ir/8547/final"),
+ ("United States", "NSA", "CNSA 2.0", "Quantum-resistant algorithms required for National Security Systems and their vendors.", "Announced Sep 2022 · phased to 2035", "https://www.nsa.gov/Press-Room/News-Highlights/Article/Article/3148990/nsa-releases-future-quantum-resistant-qr-algorithm-requirements-for-national-se/"),
+ ("United States", "CISA · NSA · NIST", "Quantum-Readiness: Migration to PQC", "Start now: build a cryptographic inventory and engage your technology vendors.", "Factsheet", "https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography"),
+ ("Australia · US", "ASD · CISA · NSA", "Post-quantum questions to ask your vendors", "Vendor-neutral questions for procurement, renewals and vendor assurance.", "Nov 2026", "https://www.cyber.gov.au/business-government/secure-design/quantum/post-quantum-questions-to-ask-your-vendors"),
+ ("Australia", "ASD", "Planning for post-quantum cryptography", "Stop using traditional asymmetric cryptography.", "By end of 2030", "https://www.cyber.gov.au/business-government/secure-design/planning-for-post-quantum-cryptography"),
+ ("United Kingdom", "NCSC", "Timelines for migration to PQC", "Discovery and a migration plan, then priority migration, then complete.", "2028 · 2031 · 2035", "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines"),
+ ("European Union", "European Commission & Member States", "Coordinated Implementation Roadmap", "A shared EU roadmap for moving to post-quantum cryptography.", "Published Jun 2025", "https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography"),
+ ("Canada", "Canadian Centre for Cyber Security", "Roadmap ITSM.40.001", "Government of Canada migration plan.", "Plans Apr 2026 · high-priority 2031 · all 2035", "https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001"),
+]
+AI_NOTICE = ("Researched and compiled by an AI agent (Claude) from public sources, curated by Arghya Chakraborty. "
+             "AI can make mistakes: check the linked sources before relying on an entry.")
 VERIFIED = "December 2026"

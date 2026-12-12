@@ -1,7 +1,7 @@
 import json, sys, collections
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-from data import TOOLS, AISLES, SURFACES, MARKET, TIMELINE, RESOURCES, VERIFIED
+from data import TOOLS, AISLES, SURFACES, MARKET, TIMELINE, RESOURCES, REGULATIONS, AI_NOTICE, VERIFIED
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 ids = [t["id"] for t in TOOLS]; assert len(ids) == len(set(ids)), "duplicate id"
@@ -26,7 +26,9 @@ out = {"verified": VERIFIED, "status": status, "aisles": {k: {"name": a, "desc":
        "surfaces": [{"id": k, "name": n} for k, n in SURFACES], "tools": TOOLS, "stats": stats,
        "market": [dict(value=a, text=b, source=c, url=d) for a, b, c, d in MARKET],
        "timeline": [dict(when=a, text=b, url=c) for a, b, c in TIMELINE],
-       "resources": [dict(name=a, text=b, url=c) for a, b, c in RESOURCES]}
+       "resources": [dict(name=a, text=b, url=c) for a, b, c in RESOURCES],
+       "regulations": [dict(region=a, body=b, title=c, what=d, dates=e, url=f) for a, b, c, d, e, f in REGULATIONS],
+       "ai_notice": AI_NOTICE}
 (ROOT / "docs/atlas/tools.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
 # embed the data in the page so it never depends on a second request
 page = ROOT / "docs/atlas/index.html"
@@ -50,9 +52,11 @@ w("# Quantum Vendor Atlas\n")
 w("**Every tool that finds where cryptography is used, in one place.** Part of [Quantum Vendor Check](../README.md), the one-stop place for post-quantum vendor readiness. A neutral, sourced map of the products, open-source tools and services for building a cryptographic inventory: the first step of every post-quantum migration.\n")
 w(f"🌐 **[Browse the interactive atlas](https://arghyachaks.github.io/quantum-vendor-check/atlas/)** · {stats['total']} entries · {stats['open_source']} open source · {stats['commercial']} commercial · {stats['services']} services · last verified {VERIFIED}\n")
 if status:
-    w(f"🔄 **Checked automatically every week.** Last check: **{fmt(status['last_checked'])}** · next check: **{fmt(status['next_check'])}** · {status['links_ok'] + status['links_blocked']} of {status['links_total']} source links reachable" + (f" · {status['links_broken']} need review" if status['links_broken'] else "") + "\n")
+    w(f"🔄 **Scanned automatically every week.** Last scan: **{fmt(status['last_checked'])}** · next scan: **{fmt(status['next_check'])}** · {status['links_ok'] + status['links_blocked']} of {status['links_total']} source links reachable" + (f" · {status['links_broken']} need review" if status['links_broken'] else "") + "\n")
 else:
-    w("🔄 **Checked automatically every Monday.** The first automatic check is pending.\n")
+    w("🔄 **Scanned automatically every Monday.** The first automatic scan is pending.\n")
+w(f"> 🤖 **{AI_NOTICE}**\n")
+w("⭐ **[Star the repository](https://github.com/arghyachaks/quantum-vendor-check)** to follow updates.\n")
 w("> Why it matters: NIST deprecates RSA and ECC after 2030, and every regulator's first step is the same: know where your cryptography is. This atlas helps you pick the right tools for the job.\n")
 w("## At a glance\n")
 w("| | |\n|---|---|")
@@ -84,6 +88,10 @@ w("✅ stated capability · ◐ partial or limited · CBOM: ✅ produces, Import
 w("## Market timeline\n")
 for t in TIMELINE:
     w(f"- **{t[0]}**: [{t[1]}]({t[2]})")
+w("\n## Regulations and deadlines\n")
+w("| Region | Body | Guidance | What it means | Key dates |\n|---|---|---|---|---|")
+for g in REGULATIONS:
+    w(f"| {g[0]} | {g[1]} | [{g[2]}]({g[5]}) | {g[3]} | {g[4]} |")
 w("\n## Standards and guidance\n")
 for r in RESOURCES:
     w(f"- [{r[0]}]({r[2]}): {r[1]}")

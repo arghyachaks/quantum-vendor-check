@@ -119,16 +119,30 @@ table.mx{width:100%;border-collapse:separate;border-spacing:0;background:#fff;bo
 .fresh b{color:var(--ink);font-weight:600}.fresh .m{color:var(--mute)}.fresh .sep{color:var(--line)}.fresh .warn{color:#B4231A;font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px var(--goodbg)}.dot.pend{background:var(--mute);box-shadow:0 0 0 4px #F3F1EE}
 .tag.rev{background:#FDECEA;color:#B4231A}
+.scanbar{background:var(--ink);color:#E9E6E2;font-size:14px}
+.scanbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:40px;padding-top:6px;padding-bottom:6px}
+.scanbar b{color:#fff;font-weight:600}.scanbar .m{color:#A9A39C}.scanbar .sep{color:#5B616B}
+.btn.star{padding:8px 14px;font-size:14px;margin-left:16px;white-space:nowrap}
+header .wrap{gap:10px}
+.ainote{display:flex;gap:10px;align-items:flex-start;max-width:820px;margin:18px auto 0;padding:12px 16px;border-radius:14px;background:#FFF7D6;border:1px solid #F3E2A0;color:#5A4A00;font-size:14px;text-align:left}
+.ainote svg{flex:none;margin-top:2px}.ainote a{color:#5A4A00}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.reg{display:flex;flex-direction:column;gap:6px;padding:18px 20px;border-radius:16px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.reg:hover{border-color:var(--o);box-shadow:0 0 0 3px var(--soft)}
+.reg .rg{font-size:12.5px;color:var(--grey);font-weight:600}.reg b{font-size:17px}.reg .rw{font-size:14px;color:var(--grey)}
+.reg .rd{margin-top:auto;font-size:13px;font-weight:700;color:var(--o2);background:var(--soft);border-radius:8px;padding:4px 8px;align-self:flex-start}
 footer{padding:36px 0 56px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 footer a{color:var(--grey)}
-@media(max-width:900px){nav{display:flex!important}nav a:not(:first-child){display:none}.bar{position:static}.tiles{grid-template-columns:repeat(2,1fr)}.two,.how{grid-template-columns:1fr}nav{display:none}.bars .row{grid-template-columns:120px 1fr 30px}}
+@media(max-width:900px){nav{display:flex!important}nav a:not(:first-child){display:none}.btn.star{margin-left:auto;padding:7px 11px;font-size:13px}.hm{display:none}.brand{font-size:0;gap:0}nav a{white-space:nowrap;font-size:13px;margin-left:0}.scanbar{font-size:12.5px}.bar{position:static}.tiles{grid-template-columns:repeat(2,1fr)}.two,.how{grid-template-columns:1fr}nav{display:none}.bars .row{grid-template-columns:120px 1fr 30px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="brand" href="#"><span class="mark"><svg width="18" height="18" viewBox="0 0 32 32"><path d="M6 9h20M6 16h20M6 23h13" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>Quantum Vendor Atlas</a>
-  <nav><a href="../" style="color:var(--o2)">← Vendor Check</a><a href="#aisles">Aisles</a><a href="#market">Market</a><a href="#browse">Browse</a><a href="#timeline">Timeline</a><a href="#method">Method</a>  <a class="btn" style="margin-left:20px;padding:8px 15px" href="https://github.com/arghyachaks/quantum-vendor-check/tree/main/atlas">GitHub</a></nav>
+  <nav><a href="../" style="color:var(--o2)">← Vendor Check</a><a href="#aisles">Aisles</a><a href="#market">Market</a><a href="#browse">Browse</a><a href="#timeline">Timeline</a><a href="#regulations">Regulations</a><a href="#method">Method</a></nav>
+  <a class="btn star" href="https://github.com/arghyachaks/quantum-vendor-check" title="Star Quantum Vendor Check on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>Star<span class="hm">&nbsp;on GitHub</span></a>
 </div></header>
+<div class="scanbar" id="scanbar"><div class="wrap" id="scanbarIn"><span class="dot pend"></span><b>Scanned automatically every Monday, 09:00 IST</b></div></div>
 
 <div class="hero"><div class="wrap">
   <span class="kicker">Step 1 of every post-quantum migration: know where your cryptography is</span>
@@ -137,6 +151,7 @@ footer a{color:var(--grey)}
   <div class="cta"><a class="btn" href="#browse">Browse the atlas</a><a class="btn ghost" href="#aisles">See the aisles</a><a class="btn ghost" href="https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20">Suggest a tool</a></div>
   <div class="tiles" id="tiles"></div>
   <div class="fresh" id="fresh"></div>
+  <p class="ainote"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/></svg><span><b>AI research.</b> Researched and compiled by an AI agent (Claude) from public sources, curated by Arghya Chakraborty. AI can make mistakes: check the linked sources before relying on an entry.</span></p>
 </div></div>
 
 <section id="aisles"><div class="wrap">
@@ -181,6 +196,13 @@ footer a{color:var(--grey)}
   </div>
 </div></section>
 
+<section id="regulations" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <span class="kicker">Regulations and deadlines</span>
+  <h2>What the governing bodies require, and by when</h2>
+  <p class="sub">The official guidance behind every inventory and vendor check. Links open the regulator's own page.</p>
+  <div class="regs" id="regs"></div>
+</div></section>
+
 <section id="timeline"><div class="wrap">
   <div class="two">
     <div><span class="kicker">Timeline</span><h2>A market moving fast</h2><p class="sub">Launches and acquisitions in crypto discovery.</p><div class="tl" id="tl"></div></div>
@@ -193,6 +215,7 @@ footer a{color:var(--grey)}
   <h2>Neutral, sourced, open to correction</h2>
   <p class="sub" style="max-width:900px">Every entry is summarised from public sources linked on its card: vendor pages and press releases, NIST material, and independent overviews. Capabilities are <b>as claimed</b>, not tested. A blank place means <i>not stated</i>, not <i>absent</i>. No vendor paid to be listed and no listing is an endorsement. Quantum Vendor Check, from the same project, is marked ⭐. <span id="verified"></span></p>
   <p class="sub" style="max-width:900px" id="freshNote"></p>
+  <p class="ainote" style="margin:0 0 22px"><span><b>AI research.</b> Every entry was researched and summarised by an AI agent (Claude) from the public sources linked on its card, then curated by Arghya Chakraborty. AI can make mistakes, and vendors change products often: check the source before relying on an entry, and <a href="https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20">report a correction</a>.</span></p>
   <div class="cta" style="justify-content:flex-start"><a class="btn" href="https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20">Suggest a tool or correction</a><a class="btn ghost" href="tools.json">Download the data (JSON)</a></div>
 </div></section>
 
@@ -234,10 +257,12 @@ function init(){
   $('#verified').textContent=`Entries last reviewed by hand: ${D.verified}.`;
   const S=D.status, fd=iso=>new Date(iso).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const ago=iso=>{const d=Math.round((Date.now()-new Date(iso))/864e5);return d<=0?'today':d===1?'yesterday':d+' days ago'};
-  $('#fresh').innerHTML=S?`<span class="dot"></span><b>Last checked ${esc(fd(S.last_checked))}</b> <span class="m">(${ago(S.last_checked)})</span><span class="sep">·</span>Next check ${esc(fd(S.next_check))}<span class="sep">·</span>${S.links_ok+S.links_blocked} of ${S.links_total} source links reachable${S.links_broken?`<span class="sep">·</span><span class="warn">${S.links_broken} need review</span>`:''}`
-    :`<span class="dot pend"></span><b>Checked automatically every Monday</b><span class="sep">·</span>first check pending`;
+  $('#fresh').innerHTML=S?`<span class="dot"></span><b>Last scan ${esc(fd(S.last_checked))}</b> <span class="m">(${ago(S.last_checked)})</span><span class="sep">·</span>Next scan ${esc(fd(S.next_check))}<span class="sep">·</span>${S.links_ok+S.links_blocked} of ${S.links_total} source links reachable${S.links_broken?`<span class="sep">·</span><span class="warn">${S.links_broken} need review</span>`:''}`
+    :`<span class="dot pend"></span><b>Scanned automatically every Monday</b><span class="sep">·</span>first scan pending`;
   $('#freshNote').innerHTML=S?`Every Monday at 09:00 IST an automatic job visits every source link, records which still work, and republishes this page. Last run: ${esc(fd(S.last_checked))}. Next run: ${esc(fd(S.next_check))}.`:'Every Monday at 09:00 IST an automatic job visits every source link, records which still work, and republishes this page.';
-  render();
+  if(S)$('#scanbarIn').innerHTML=`<span class="dot"></span><b>Last scan: ${esc(fd(S.last_checked))}</b><span class="m">(${ago(S.last_checked)})</span><span class="sep">|</span><span>Next scan: <b>${esc(fd(S.next_check))}</b></span><span class="sep">|</span><span>${S.links_ok+S.links_blocked}/${S.links_total} source links OK</span>`;
+  $('#regs').innerHTML=(D.regulations||[]).map(g=>`<a class="reg" href="${esc(g.url)}"><span class="rg">${esc(g.region)} · ${esc(g.body)}</span><b>${esc(g.title)}</b><span class="rw">${esc(g.what)}</span><span class="rd">${esc(g.dates)}</span></a>`).join('');
+  render();ext();
 }
 
 function match(t){
@@ -250,6 +275,8 @@ function match(t){
   return true;
 }
 
+function ext(){$$('a[href^="http"]').forEach(a=>{if(a.host!==location.host){a.target='_blank';a.rel='noopener noreferrer'}})}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="http"]');if(a&&a.host!==location.host){a.target='_blank';a.rel='noopener noreferrer'}},true);
 function render(){
   $$('.aisle').forEach(b=>b.classList.toggle('on',b.dataset.a===st.aisle));
   const list=D.tools.filter(match).sort((a,b)=>(b.own?-1:0)-(a.own?-1:0)||Object.keys(D.aisles).indexOf(a.aisle)-Object.keys(D.aisles).indexOf(b.aisle)||a.name.localeCompare(b.name));

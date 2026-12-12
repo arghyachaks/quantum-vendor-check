@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from data import TOOLS, MARKET, TIMELINE, RESOURCES  # noqa: E402
+from data import TOOLS, MARKET, TIMELINE, RESOURCES, REGULATIONS  # noqa: E402
 
 UA = "Mozilla/5.0 (compatible; QuantumVendorAtlas-linkcheck/1.0; +https://github.com/arghyachaks/quantum-vendor-check)"
 SCHEDULE_WEEKDAY, SCHEDULE_HOUR, SCHEDULE_MINUTE = 0, 3, 30   # Monday 03:30 UTC = 09:00 IST, matches the workflow cron
@@ -64,7 +64,7 @@ def main():
     for t in TOOLS:
         for u in t["sources"] + ([t["website"]] if t["website"] else []):
             urls.setdefault(u, set()).add(t["id"])
-    for u in [m[3] for m in MARKET] + [x[2] for x in TIMELINE] + [r[2] for r in RESOURCES]:
+    for u in [m[3] for m in MARKET] + [x[2] for x in TIMELINE] + [r[2] for r in RESOURCES] + [g[5] for g in REGULATIONS]:
         urls.setdefault(u, set())
     with ThreadPoolExecutor(8) as pool:
         results = dict(zip(urls, pool.map(probe, urls)))
