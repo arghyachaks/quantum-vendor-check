@@ -5,7 +5,7 @@ S = {
  "pq": "https://postquantum.com/post-quantum/cryptographic-inventory-vendors/",
  "fut": "https://futurumgroup.com/insights/ibm-quantum-safe-treats-pqc-migration-as-more-than-just-a-project/",
  "qcr_ibm": "https://quantumcomputingreport.com/ibm-launches-unified-quantum-safe-software-suite-to-automate-enterprise-pqc-migration/",
- "ibm_lf": "https://researcher.ibm.com/blog/cryptographic-cbom-linux-foundation",
+ "ibm_lf": "https://github.com/cbomkit/cbomkit",
  "dc_ga": "https://www.digicert.com/news/digicert-quantum-central-now-available-to-help-organizations-turn-pqc-plans-into-action",
  "dc": "https://www.digicert.com/quantum-central",
  "sect": "https://www.sectigo.com/resource-library/sectigo-introduces-sectigo-quantum-ready-qspm",
@@ -213,7 +213,7 @@ MARKET = [
  ("7,000 → 18,000", "certificates DigiCert estimated vs found when it ran discovery on its own PKI", "DigiCert, July 2026", "https://www.digicert.com/blog/pki-has-changed-has-your-strategy"),
 ]
 TIMELINE = [
- ("2024", "IBM open-sources CBOMkit, later donated to the Linux Foundation's Post-Quantum Cryptography Alliance", "https://researcher.ibm.com/blog/cryptographic-cbom-linux-foundation"),
+ ("2024", "IBM open-sources CBOMkit, later donated to the Linux Foundation's Post-Quantum Cryptography Alliance", "https://github.com/cbomkit/cbomkit"),
  ("2025", "Keyfactor acquires InfoSec Global (AgileSec); Quantum Xchange's CipherInsights also joins Keyfactor", "https://postquantum.com/post-quantum/cryptographic-inventory-vendors/"),
  ("Jan 2026", "Palo Alto Networks announces Quantum-Safe Security", "https://www.paloaltonetworks.com/blog/2026/01/introducing-quantum-safe-security/"),
  ("Jun 2026", "Forescout launches PQC readiness dashboards for IT, OT, IoT and IoMT", "https://www.forescout.com/press-releases/forescout-launches-new-post-quantum-cryptography-pqc-dashboards-to-analyze-quantum-exposure-risk-across-it-ot-iot-and-iomt/"),

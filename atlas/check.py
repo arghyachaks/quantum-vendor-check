@@ -36,8 +36,17 @@ def probe(url):
             if method == "HEAD":
                 continue
             return "broken", e.code
-        except (urllib.error.URLError, socket.timeout, ConnectionError, OSError) as e:
+        except (socket.timeout, TimeoutError) as e:
             last = type(e).__name__
+            if method == "HEAD":
+                continue
+            return "blocked", "timeout"   # slow or robot-shy site: not confirmed broken
+        except (urllib.error.URLError, ConnectionError, OSError) as e:
+            last = type(e).__name__
+            if isinstance(getattr(e, "reason", None), (socket.timeout, TimeoutError)):
+                if method == "HEAD":
+                    continue
+                return "blocked", "timeout"
             if method == "HEAD":
                 continue
             return "broken", str(last)
@@ -78,7 +87,7 @@ def main():
         "tools_with_broken_links": sorted({tid for u in broken for tid in urls[u]}),
     }
     (HERE / "status.json").write_text(json.dumps(status, indent=1), encoding="utf-8")
-    print(f"{status['links_ok']} ok, {status['links_blocked']} reachable but refuse robots, {status['links_broken']} broken")
+    print(f"{status['links_ok']} ok, {status['links_blocked']} not checkable by robots (blocked or slow), {status['links_broken']} broken")
     for b in status["broken"]:
         print("  BROKEN", b["code"], b["url"], b["tools"])
 
