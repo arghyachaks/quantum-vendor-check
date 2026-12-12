@@ -4,6 +4,8 @@
 
 🌐 **[Browse the interactive atlas](https://arghyachaks.github.io/quantum-vendor-check/atlas/)** · 38 entries · 13 open source · 21 commercial · 3 services · last verified December 2026
 
+🔄 **Checked automatically every Monday.** The first automatic check is pending.
+
 > Why it matters: NIST deprecates RSA and ECC after 2030, and every regulator's first step is the same: know where your cryptography is. This atlas helps you pick the right tools for the job.
 
 ## At a glance
@@ -143,9 +145,13 @@ Consultant-led discovery and readiness assessments, often combined with a platfo
 - **Insist on a CBOM.** A CycloneDX CBOM lets you combine tools and avoid lock-in.
 - **Try open source first** (CBOMkit, pqcscan, pqaudit) to size the problem before buying a platform.
 
+## Freshness
+
+A [GitHub Action](../.github/workflows/atlas-check.yml) runs [`atlas/check.py`](check.py) every Monday at 09:00 IST. It visits every source and product link, records which still work, stamps the date of the check and the next one, and republishes the site. Entries whose links break are flagged for review. New products are added by pull request and reviewed by hand.
+
 ## Method and disclaimer
 
-Every entry is summarised from public sources linked in [`docs/atlas/data/tools.json`](../docs/atlas/data/tools.json): vendor pages and press releases, NIST material, and independent overviews. Capabilities are **as claimed**, not tested by the maintainer. Blank cells mean *not stated*, not *absent*. No vendor paid to be listed and no listing is an endorsement. Quantum Vendor Check, from the same repository, is marked ⭐.
+Every entry is summarised from public sources linked in [`docs/atlas/tools.json`](../docs/atlas/tools.json): vendor pages and press releases, NIST material, and independent overviews. Capabilities are **as claimed**, not tested by the maintainer. Blank cells mean *not stated*, not *absent*. No vendor paid to be listed and no listing is an endorsement. Quantum Vendor Check, from the same repository, is marked ⭐.
 
 **Spotted an error or missing tool?** [Open an issue](https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20) or a pull request; see [CONTRIBUTING.md](CONTRIBUTING.md). Vendors are welcome to correct their own entries with a public source.
 

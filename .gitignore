@@ -3,7 +3,7 @@ __pycache__/
 .pytest_cache/
 node_modules/
 web/dist/
-data/
+/data/
 .env
 _to_delete/
 *.tgz

@@ -20,12 +20,26 @@ stats = {
  "by_surface": {k: sum(t["surfaces"].get(k) == "yes" for t in products) for k, _ in SURFACES},
  "multi_surface": sum(sum(v == "yes" for v in t["surfaces"].values()) >= 4 for t in products),
 }
-out = {"verified": VERIFIED, "aisles": {k: {"name": a, "desc": d} for k, (a, d) in AISLES.items()},
+status_file = HERE / "status.json"
+status = json.loads(status_file.read_text(encoding="utf-8")) if status_file.exists() else None
+out = {"verified": VERIFIED, "status": status, "aisles": {k: {"name": a, "desc": d} for k, (a, d) in AISLES.items()},
        "surfaces": [{"id": k, "name": n} for k, n in SURFACES], "tools": TOOLS, "stats": stats,
        "market": [dict(value=a, text=b, source=c, url=d) for a, b, c, d in MARKET],
        "timeline": [dict(when=a, text=b, url=c) for a, b, c in TIMELINE],
        "resources": [dict(name=a, text=b, url=c) for a, b, c in RESOURCES]}
-(ROOT / "docs/atlas/data/tools.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+(ROOT / "docs/atlas/tools.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+# embed the data in the page so it never depends on a second request
+page = ROOT / "docs/atlas/index.html"
+html = page.read_text(encoding="utf-8")
+a, b = '<script id="atlas-data" type="application/json">', '</script>'
+i = html.index(a) + len(a); j = html.index(b, i)
+html = html[:i] + json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + html[j:]
+page.write_text(html, encoding="utf-8")
+
+def fmt(iso):
+    from datetime import datetime, timedelta, timezone
+    d = datetime.fromisoformat(iso).astimezone(timezone(timedelta(hours=5, minutes=30)))
+    return d.strftime("%a %d %b %Y, %H:%M IST")
 
 # ---------------- README
 mark = {"yes": "✅", "partial": "◐"}
@@ -35,6 +49,10 @@ w = L.append
 w("# Quantum Vendor Atlas\n")
 w("**Every tool that finds where cryptography is used, in one place.** Part of [Quantum Vendor Check](../README.md), the one-stop place for post-quantum vendor readiness. A neutral, sourced map of the products, open-source tools and services for building a cryptographic inventory: the first step of every post-quantum migration.\n")
 w(f"🌐 **[Browse the interactive atlas](https://arghyachaks.github.io/quantum-vendor-check/atlas/)** · {stats['total']} entries · {stats['open_source']} open source · {stats['commercial']} commercial · {stats['services']} services · last verified {VERIFIED}\n")
+if status:
+    w(f"🔄 **Checked automatically every week.** Last check: **{fmt(status['last_checked'])}** · next check: **{fmt(status['next_check'])}** · {status['links_ok'] + status['links_blocked']} of {status['links_total']} source links reachable" + (f" · {status['links_broken']} need review" if status['links_broken'] else "") + "\n")
+else:
+    w("🔄 **Checked automatically every Monday.** The first automatic check is pending.\n")
 w("> Why it matters: NIST deprecates RSA and ECC after 2030, and every regulator's first step is the same: know where your cryptography is. This atlas helps you pick the right tools for the job.\n")
 w("## At a glance\n")
 w("| | |\n|---|---|")
@@ -73,8 +91,10 @@ w("\n## How to choose\n")
 w("- **Start where your cryptography lives.** Code scanners see what developers shipped; network tools see what is negotiated; endpoint tools see what runs; certificate and key tools see your PKI and vaults. Most organisations need two or three.")
 w("- **Insist on a CBOM.** A CycloneDX CBOM lets you combine tools and avoid lock-in.")
 w("- **Try open source first** (CBOMkit, pqcscan, pqaudit) to size the problem before buying a platform.\n")
+w("## Freshness\n")
+w("A [GitHub Action](../.github/workflows/atlas-check.yml) runs [`atlas/check.py`](check.py) every Monday at 09:00 IST. It visits every source and product link, records which still work, stamps the date of the check and the next one, and republishes the site. Entries whose links break are flagged for review. New products are added by pull request and reviewed by hand.\n")
 w("## Method and disclaimer\n")
-w("Every entry is summarised from public sources linked in [`docs/atlas/data/tools.json`](../docs/atlas/data/tools.json): vendor pages and press releases, NIST material, and independent overviews. Capabilities are **as claimed**, not tested by the maintainer. Blank cells mean *not stated*, not *absent*. No vendor paid to be listed and no listing is an endorsement. Quantum Vendor Check, from the same repository, is marked ⭐.\n")
+w("Every entry is summarised from public sources linked in [`docs/atlas/tools.json`](../docs/atlas/tools.json): vendor pages and press releases, NIST material, and independent overviews. Capabilities are **as claimed**, not tested by the maintainer. Blank cells mean *not stated*, not *absent*. No vendor paid to be listed and no listing is an endorsement. Quantum Vendor Check, from the same repository, is marked ⭐.\n")
 w("**Spotted an error or missing tool?** [Open an issue](https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20) or a pull request; see [CONTRIBUTING.md](CONTRIBUTING.md). Vendors are welcome to correct their own entries with a public source.\n")
 w("## Licence\n")
 w("Data and text: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: [Apache 2.0](../LICENSE). Maintained by [Arghya Chakraborty](https://www.linkedin.com/in/arghya-chakraborty-a8022680/).")
