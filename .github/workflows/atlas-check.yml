@@ -11,6 +11,7 @@ on:
       - "atlas/check.py"
       - "atlas/build.py"
       - "atlas/report.py"
+      - "atlas/fonts/**"
       - ".github/workflows/atlas-check.yml"
 
 permissions:
