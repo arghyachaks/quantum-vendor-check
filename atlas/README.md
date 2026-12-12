@@ -4,7 +4,7 @@
 
 🌐 **[Browse the interactive atlas](https://arghyachaks.github.io/quantum-vendor-check/atlas/)** · 38 entries · 13 open source · 21 commercial · 3 services · last verified December 2026
 
-🔄 **Checked automatically every week.** Last check: **Sat 12 Dec 2026, 09:14 IST** · next check: **Mon 14 Dec 2026, 09:00 IST** · 49 of 51 source links reachable · 2 need review
+🔄 **Checked automatically every week.** Last check: **Sat 12 Dec 2026, 09:19 IST** · next check: **Mon 14 Dec 2026, 09:00 IST** · 50 of 50 source links reachable
 
 > Why it matters: NIST deprecates RSA and ECC after 2030, and every regulator's first step is the same: know where your cryptography is. This atlas helps you pick the right tools for the job.
 
@@ -123,7 +123,7 @@ Consultant-led discovery and readiness assessments, often combined with a platfo
 
 ## Market timeline
 
-- **2024**: [IBM open-sources CBOMkit, later donated to the Linux Foundation's Post-Quantum Cryptography Alliance](https://researcher.ibm.com/blog/cryptographic-cbom-linux-foundation)
+- **2024**: [IBM open-sources CBOMkit, later donated to the Linux Foundation's Post-Quantum Cryptography Alliance](https://github.com/cbomkit/cbomkit)
 - **2025**: [Keyfactor acquires InfoSec Global (AgileSec); Quantum Xchange's CipherInsights also joins Keyfactor](https://postquantum.com/post-quantum/cryptographic-inventory-vendors/)
 - **Jan 2026**: [Palo Alto Networks announces Quantum-Safe Security](https://www.paloaltonetworks.com/blog/2026/01/introducing-quantum-safe-security/)
 - **Jun 2026**: [Forescout launches PQC readiness dashboards for IT, OT, IoT and IoMT](https://www.forescout.com/press-releases/forescout-launches-new-post-quantum-cryptography-pqc-dashboards-to-analyze-quantum-exposure-risk-across-it-ot-iot-and-iomt/)

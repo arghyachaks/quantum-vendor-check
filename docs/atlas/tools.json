@@ -1,32 +1,15 @@
 {
  "verified": "December 2026",
  "status": {
-  "last_checked": "2026-12-12T03:44:08+00:00",
+  "last_checked": "2026-12-12T03:49:51+00:00",
   "next_check": "2026-12-14T03:30:00+00:00",
   "schedule": "Every Monday, 09:00 IST (03:30 UTC)",
-  "links_total": 51,
+  "links_total": 50,
   "links_ok": 46,
-  "links_blocked": 3,
-  "links_broken": 2,
-  "broken": [
-   {
-    "url": "https://researcher.ibm.com/blog/cryptographic-cbom-linux-foundation",
-    "code": 404,
-    "tools": [
-     "cbomkit",
-     "sonar-cryptography"
-    ]
-   },
-   {
-    "url": "https://www.cyber.gov.au/business-government/secure-design/quantum/post-quantum-questions-to-ask-your-vendors",
-    "code": "TimeoutError",
-    "tools": []
-   }
-  ],
-  "tools_with_broken_links": [
-   "cbomkit",
-   "sonar-cryptography"
-  ]
+  "links_blocked": 4,
+  "links_broken": 0,
+  "broken": [],
+  "tools_with_broken_links": []
  },
  "aisles": {
   "platform": {
@@ -722,7 +705,7 @@
    "pricing": "Free",
    "summary": "Toolset for CBOMs: scans Git repositories for crypto calls, scans container images and directories (CBOMkit-theia), runs in CI (CBOMkit-action), and includes a CBOM viewer and compliance checks.",
    "sources": [
-    "https://researcher.ibm.com/blog/cryptographic-cbom-linux-foundation",
+    "https://github.com/cbomkit/cbomkit",
     "https://startupstash.com/best-post-quantum-assessment-platforms/",
     "https://www.qcecuring.com/blog/pqc-migration-tools-comparison"
    ],
@@ -748,7 +731,7 @@
    "pricing": "Free",
    "summary": "SonarQube plugin that finds cryptographic assets in Java (JCA, BouncyCastle), Python (pyca/cryptography) and Go source and generates a CBOM; part of the CBOMkit family.",
    "sources": [
-    "https://researcher.ibm.com/blog/cryptographic-cbom-linux-foundation",
+    "https://github.com/cbomkit/cbomkit",
     "https://postquantum.com/post-quantum/cryptographic-inventory-vendors/",
     "https://startupstash.com/best-post-quantum-assessment-platforms/"
    ],
@@ -1166,7 +1149,7 @@
   {
    "when": "2024",
    "text": "IBM open-sources CBOMkit, later donated to the Linux Foundation's Post-Quantum Cryptography Alliance",
-   "url": "https://researcher.ibm.com/blog/cryptographic-cbom-linux-foundation"
+   "url": "https://github.com/cbomkit/cbomkit"
   },
   {
    "when": "2025",
