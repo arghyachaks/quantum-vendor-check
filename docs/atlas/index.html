@@ -140,15 +140,15 @@ footer a{color:var(--grey)}
 <header><div class="wrap">
   <a class="brand" href="#"><span class="mark"><svg width="18" height="18" viewBox="0 0 32 32"><path d="M6 9h20M6 16h20M6 23h13" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>Quantum Vendor Atlas</a>
   <nav><a href="../" style="color:var(--o2)">← Vendor Check</a><a href="#aisles">Aisles</a><a href="#market">Market</a><a href="#browse">Browse</a><a href="#timeline">Timeline</a><a href="#regulations">Regulations</a><a href="#method">Method</a></nav>
-  <a class="btn star" href="https://github.com/arghyachaks/quantum-vendor-check" title="Star Quantum Vendor Check on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>Star<span class="hm">&nbsp;on GitHub</span></a>
+  <a class="btn star" href="https://github.com/arghyachaks/quantum-vendor-check" title="Star Quantum Vendor Check on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg><span>Star<span class="hm"> on GitHub</span></span></a>
 </div></header>
-<div class="scanbar" id="scanbar"><div class="wrap" id="scanbarIn"><span class="dot pend"></span><b>Scanned automatically every Monday, 09:00 IST</b></div></div>
+<div class="scanbar" id="scanbar"><div class="wrap" id="scanbarIn"><span class="dot pend"></span><b>Scanned automatically on the 1st of every month, 09:00 IST</b></div></div>
 
 <div class="hero"><div class="wrap">
   <span class="kicker">Step 1 of every post-quantum migration: know where your cryptography is</span>
   <h1>Every tool that finds <em>where cryptography is used</em>, in one place</h1>
   <p class="lead">A neutral, sourced map of the platforms, network sensors, certificate and key managers, code scanners, open-source probes and services that build a cryptographic inventory (CBOM).</p>
-  <div class="cta"><a class="btn" href="#browse">Browse the atlas</a><a class="btn ghost" href="#aisles">See the aisles</a><a class="btn ghost" href="https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20">Suggest a tool</a></div>
+  <div class="cta"><a class="btn" href="#browse">Browse the atlas</a><a class="btn ghost" href="quantum-vendor-atlas-report.pdf" download style="display:inline-flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download PDF report</a><a class="btn ghost" href="#aisles">See the aisles</a><a class="btn ghost" href="https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20">Suggest a tool</a></div>
   <div class="tiles" id="tiles"></div>
   <div class="fresh" id="fresh"></div>
   <p class="ainote"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/></svg><span><b>AI research.</b> Researched and compiled by an AI agent (Claude) from public sources, curated by Arghya Chakraborty. AI can make mistakes: check the linked sources before relying on an entry.</span></p>
@@ -216,7 +216,7 @@ footer a{color:var(--grey)}
   <p class="sub" style="max-width:900px">Every entry is summarised from public sources linked on its card: vendor pages and press releases, NIST material, and independent overviews. Capabilities are <b>as claimed</b>, not tested. A blank place means <i>not stated</i>, not <i>absent</i>. No vendor paid to be listed and no listing is an endorsement. Quantum Vendor Check, from the same project, is marked ⭐. <span id="verified"></span></p>
   <p class="sub" style="max-width:900px" id="freshNote"></p>
   <p class="ainote" style="margin:0 0 22px"><span><b>AI research.</b> Every entry was researched and summarised by an AI agent (Claude) from the public sources linked on its card, then curated by Arghya Chakraborty. AI can make mistakes, and vendors change products often: check the source before relying on an entry, and <a href="https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20">report a correction</a>.</span></p>
-  <div class="cta" style="justify-content:flex-start"><a class="btn" href="https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20">Suggest a tool or correction</a><a class="btn ghost" href="tools.json">Download the data (JSON)</a></div>
+  <div class="cta" style="justify-content:flex-start"><a class="btn" href="https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20">Suggest a tool or correction</a><a class="btn ghost" href="quantum-vendor-atlas-report.pdf" download>Download PDF report</a><a class="btn ghost" href="tools.json">Download the data (JSON)</a></div>
 </div></section>
 
 <footer><div class="wrap">
@@ -258,8 +258,8 @@ function init(){
   const S=D.status, fd=iso=>new Date(iso).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const ago=iso=>{const d=Math.round((Date.now()-new Date(iso))/864e5);return d<=0?'today':d===1?'yesterday':d+' days ago'};
   $('#fresh').innerHTML=S?`<span class="dot"></span><b>Last scan ${esc(fd(S.last_checked))}</b> <span class="m">(${ago(S.last_checked)})</span><span class="sep">·</span>Next scan ${esc(fd(S.next_check))}<span class="sep">·</span>${S.links_ok+S.links_blocked} of ${S.links_total} source links reachable${S.links_broken?`<span class="sep">·</span><span class="warn">${S.links_broken} need review</span>`:''}`
-    :`<span class="dot pend"></span><b>Scanned automatically every Monday</b><span class="sep">·</span>first scan pending`;
-  $('#freshNote').innerHTML=S?`Every Monday at 09:00 IST an automatic job visits every source link, records which still work, and republishes this page. Last run: ${esc(fd(S.last_checked))}. Next run: ${esc(fd(S.next_check))}.`:'Every Monday at 09:00 IST an automatic job visits every source link, records which still work, and republishes this page.';
+    :`<span class="dot pend"></span><b>Scanned automatically every month</b><span class="sep">·</span>first scan pending`;
+  $('#freshNote').innerHTML=S?`On the 1st of every month at 09:00 IST an automatic job visits every source link, records which still work, and republishes this page. Last run: ${esc(fd(S.last_checked))}. Next run: ${esc(fd(S.next_check))}.`:'On the 1st of every month at 09:00 IST an automatic job visits every source link, records which still work, and republishes this page.';
   if(S)$('#scanbarIn').innerHTML=`<span class="dot"></span><b>Last scan: ${esc(fd(S.last_checked))}</b><span class="m">(${ago(S.last_checked)})</span><span class="sep">|</span><span>Next scan: <b>${esc(fd(S.next_check))}</b></span><span class="sep">|</span><span>${S.links_ok+S.links_blocked}/${S.links_total} source links OK</span>`;
   $('#regs').innerHTML=(D.regulations||[]).map(g=>`<a class="reg" href="${esc(g.url)}"><span class="rg">${esc(g.region)} · ${esc(g.body)}</span><b>${esc(g.title)}</b><span class="rw">${esc(g.what)}</span><span class="rd">${esc(g.dates)}</span></a>`).join('');
   render();ext();

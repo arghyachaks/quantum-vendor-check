@@ -1,8 +1,8 @@
-name: Atlas weekly check
+name: Atlas monthly scan
 
 on:
   schedule:
-    - cron: "30 3 * * 1"   # every Monday 03:30 UTC = 09:00 IST
+    - cron: "30 3 1 * *"   # 1st of every month, 03:30 UTC = 09:00 IST
   workflow_dispatch:        # "Run workflow" button in the Actions tab
   push:
     branches: [main]
@@ -10,6 +10,7 @@ on:
       - "atlas/data.py"
       - "atlas/check.py"
       - "atlas/build.py"
+      - "atlas/report.py"
       - ".github/workflows/atlas-check.yml"
 
 permissions:
@@ -27,14 +28,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check every source link and rebuild the atlas
+      - name: Install the PDF library
+        run: pip install reportlab==4.2.5
+      - name: Scan every source link, rebuild the atlas and the PDF report
         run: python atlas/check.py
       - name: Commit the refreshed atlas
         run: |
           git config user.name "atlas-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add atlas/status.json atlas/README.md docs/atlas/index.html docs/atlas/tools.json
+          git add atlas/status.json atlas/README.md docs/atlas/index.html docs/atlas/tools.json docs/atlas/quantum-vendor-atlas-report.pdf
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Atlas weekly check: $(date -u +'%Y-%m-%d')"
+          git commit -m "Atlas monthly scan: $(date -u +'%Y-%m-%d')"
           git pull --rebase origin main
           git push

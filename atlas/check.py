@@ -2,7 +2,7 @@
 
 Visits every source and product link in atlas/data.py, records which are reachable,
 stamps the time of the check and the next scheduled check, then rebuilds the site.
-Run by .github/workflows/atlas-check.yml every Monday; can also be run by hand:
+Run by .github/workflows/atlas-check.yml on the 1st of every month; can also be run by hand:
 
     python atlas/check.py
 """
@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE))
 from data import TOOLS, MARKET, TIMELINE, RESOURCES, REGULATIONS  # noqa: E402
 
 UA = "Mozilla/5.0 (compatible; QuantumVendorAtlas-linkcheck/1.0; +https://github.com/arghyachaks/quantum-vendor-check)"
-SCHEDULE_WEEKDAY, SCHEDULE_HOUR, SCHEDULE_MINUTE = 0, 3, 30   # Monday 03:30 UTC = 09:00 IST, matches the workflow cron
+SCHEDULE_DAY, SCHEDULE_HOUR, SCHEDULE_MINUTE = 1, 3, 30   # 1st of the month 03:30 UTC = 09:00 IST, matches the workflow cron
 
 
 def probe(url):
@@ -54,9 +54,11 @@ def probe(url):
 
 
 def next_run(now):
-    days = (SCHEDULE_WEEKDAY - now.weekday()) % 7
-    cand = (now + timedelta(days=days)).replace(hour=SCHEDULE_HOUR, minute=SCHEDULE_MINUTE, second=0, microsecond=0)
-    return cand if cand > now + timedelta(minutes=5) else cand + timedelta(days=7)
+    cand = now.replace(day=SCHEDULE_DAY, hour=SCHEDULE_HOUR, minute=SCHEDULE_MINUTE, second=0, microsecond=0)
+    if cand <= now + timedelta(minutes=5):
+        y, m = (now.year + 1, 1) if now.month == 12 else (now.year, now.month + 1)
+        cand = cand.replace(year=y, month=m)
+    return cand
 
 
 def main():
@@ -78,7 +80,7 @@ def main():
     status = {
         "last_checked": now.isoformat(),
         "next_check": next_run(now).isoformat(),
-        "schedule": "Every Monday, 09:00 IST (03:30 UTC)",
+        "schedule": "1st of every month, 09:00 IST (03:30 UTC)",
         "links_total": len(results),
         "links_ok": sum(r[0] == "ok" for r in results.values()),
         "links_blocked": sum(r[0] == "blocked" for r in results.values()),
@@ -92,6 +94,7 @@ def main():
         print("  BROKEN", b["code"], b["url"], b["tools"])
 
     import build  # noqa: F401  (rebuilds the page and README with the new status)
+    import report  # noqa: F401  (rebuilds the PDF report)
 
 
 if __name__ == "__main__":
