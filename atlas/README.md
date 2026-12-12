@@ -4,7 +4,7 @@
 
 🌐 **[Browse the interactive atlas](https://arghyachaks.github.io/quantum-vendor-check/atlas/)** · 38 entries · 13 open source · 21 commercial · 3 services · last verified December 2026
 
-🔄 **Scanned automatically every month.** Last scan: **Sat 12 Dec 2026, 09:36 IST** · next scan: **Fri 01 Jan 2027, 09:00 IST** · 54 of 57 source links reachable · 3 need review
+🔄 **Scanned automatically every month.** Last scan: **Sat 12 Dec 2026, 09:40 IST** · next scan: **Fri 01 Jan 2027, 09:00 IST** · 57 of 57 source links reachable
 
 > 🤖 **Researched and compiled by an AI agent (Claude) from public sources, curated by Arghya Chakraborty. AI can make mistakes: check the linked sources before relying on an entry.**
 
