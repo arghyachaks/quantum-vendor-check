@@ -1,12 +1,12 @@
 {
  "verified": "December 2026",
  "status": {
-  "last_checked": "2026-12-12T03:49:51+00:00",
+  "last_checked": "2026-12-12T04:01:47+00:00",
   "next_check": "2026-12-14T03:30:00+00:00",
   "schedule": "Every Monday, 09:00 IST (03:30 UTC)",
-  "links_total": 50,
-  "links_ok": 46,
-  "links_blocked": 4,
+  "links_total": 57,
+  "links_ok": 51,
+  "links_blocked": 6,
   "links_broken": 0,
   "broken": [],
   "tools_with_broken_links": []
@@ -1208,5 +1208,80 @@
    "text": "Live share of HTTPS traffic using post-quantum key exchange",
    "url": "https://radar.cloudflare.com/post-quantum"
   }
- ]
+ ],
+ "regulations": [
+  {
+   "region": "United States",
+   "body": "NIST",
+   "title": "FIPS 203 · 204 · 205",
+   "what": "The post-quantum standards: ML-KEM for key exchange, ML-DSA and SLH-DSA for signatures.",
+   "dates": "Final, Aug 2024",
+   "url": "https://csrc.nist.gov/pubs/fips/203/final"
+  },
+  {
+   "region": "United States",
+   "body": "NIST",
+   "title": "IR 8547: Transition to PQC Standards",
+   "what": "Quantum-vulnerable public-key algorithms (RSA, ECC) are deprecated, then disallowed.",
+   "dates": "Deprecated after 2030 · disallowed after 2035",
+   "url": "https://csrc.nist.gov/pubs/ir/8547/final"
+  },
+  {
+   "region": "United States",
+   "body": "NSA",
+   "title": "CNSA 2.0",
+   "what": "Quantum-resistant algorithms required for National Security Systems and their vendors.",
+   "dates": "Announced Sep 2022 · phased to 2035",
+   "url": "https://www.nsa.gov/Press-Room/News-Highlights/Article/Article/3148990/nsa-releases-future-quantum-resistant-qr-algorithm-requirements-for-national-se/"
+  },
+  {
+   "region": "United States",
+   "body": "CISA · NSA · NIST",
+   "title": "Quantum-Readiness: Migration to PQC",
+   "what": "Start now: build a cryptographic inventory and engage your technology vendors.",
+   "dates": "Factsheet",
+   "url": "https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography"
+  },
+  {
+   "region": "Australia · US",
+   "body": "ASD · CISA · NSA",
+   "title": "Post-quantum questions to ask your vendors",
+   "what": "Vendor-neutral questions for procurement, renewals and vendor assurance.",
+   "dates": "Nov 2026",
+   "url": "https://www.cyber.gov.au/business-government/secure-design/quantum/post-quantum-questions-to-ask-your-vendors"
+  },
+  {
+   "region": "Australia",
+   "body": "ASD",
+   "title": "Planning for post-quantum cryptography",
+   "what": "Stop using traditional asymmetric cryptography.",
+   "dates": "By end of 2030",
+   "url": "https://www.cyber.gov.au/business-government/secure-design/planning-for-post-quantum-cryptography"
+  },
+  {
+   "region": "United Kingdom",
+   "body": "NCSC",
+   "title": "Timelines for migration to PQC",
+   "what": "Discovery and a migration plan, then priority migration, then complete.",
+   "dates": "2028 · 2031 · 2035",
+   "url": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines"
+  },
+  {
+   "region": "European Union",
+   "body": "European Commission & Member States",
+   "title": "Coordinated Implementation Roadmap",
+   "what": "A shared EU roadmap for moving to post-quantum cryptography.",
+   "dates": "Published Jun 2025",
+   "url": "https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography"
+  },
+  {
+   "region": "Canada",
+   "body": "Canadian Centre for Cyber Security",
+   "title": "Roadmap ITSM.40.001",
+   "what": "Government of Canada migration plan.",
+   "dates": "Plans Apr 2026 · high-priority 2031 · all 2035",
+   "url": "https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001"
+  }
+ ],
+ "ai_notice": "Researched and compiled by an AI agent (Claude) from public sources, curated by Arghya Chakraborty. AI can make mistakes: check the linked sources before relying on an entry."
 }

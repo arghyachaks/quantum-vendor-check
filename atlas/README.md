@@ -4,7 +4,11 @@
 
 🌐 **[Browse the interactive atlas](https://arghyachaks.github.io/quantum-vendor-check/atlas/)** · 38 entries · 13 open source · 21 commercial · 3 services · last verified December 2026
 
-🔄 **Checked automatically every week.** Last check: **Sat 12 Dec 2026, 09:19 IST** · next check: **Mon 14 Dec 2026, 09:00 IST** · 50 of 50 source links reachable
+🔄 **Scanned automatically every week.** Last scan: **Sat 12 Dec 2026, 09:31 IST** · next scan: **Mon 14 Dec 2026, 09:00 IST** · 57 of 57 source links reachable
+
+> 🤖 **Researched and compiled by an AI agent (Claude) from public sources, curated by Arghya Chakraborty. AI can make mistakes: check the linked sources before relying on an entry.**
+
+⭐ **[Star the repository](https://github.com/arghyachaks/quantum-vendor-check)** to follow updates.
 
 > Why it matters: NIST deprecates RSA and ECC after 2030, and every regulator's first step is the same: know where your cryptography is. This atlas helps you pick the right tools for the job.
 
@@ -130,6 +134,20 @@ Consultant-led discovery and readiness assessments, often combined with a platfo
 - **Jul 2026**: [DigiCert previews Quantum Central (generally available 24 Sep)](https://www.digicert.com/news/digicert-introduces-quantum-central)
 - **Sep 2026**: [Sectigo launches Quantum Ready; Entrust adds CBOM import/export](https://www.sectigo.com/resource-library/sectigo-introduces-sectigo-quantum-ready-qspm)
 - **Oct 2026**: [IBM launches the IBM Quantum Safe suite; NIST publishes the final IR 8547](https://quantumcomputingreport.com/ibm-launches-unified-quantum-safe-software-suite-to-automate-enterprise-pqc-migration/)
+
+## Regulations and deadlines
+
+| Region | Body | Guidance | What it means | Key dates |
+|---|---|---|---|---|
+| United States | NIST | [FIPS 203 · 204 · 205](https://csrc.nist.gov/pubs/fips/203/final) | The post-quantum standards: ML-KEM for key exchange, ML-DSA and SLH-DSA for signatures. | Final, Aug 2024 |
+| United States | NIST | [IR 8547: Transition to PQC Standards](https://csrc.nist.gov/pubs/ir/8547/final) | Quantum-vulnerable public-key algorithms (RSA, ECC) are deprecated, then disallowed. | Deprecated after 2030 · disallowed after 2035 |
+| United States | NSA | [CNSA 2.0](https://www.nsa.gov/Press-Room/News-Highlights/Article/Article/3148990/nsa-releases-future-quantum-resistant-qr-algorithm-requirements-for-national-se/) | Quantum-resistant algorithms required for National Security Systems and their vendors. | Announced Sep 2022 · phased to 2035 |
+| United States | CISA · NSA · NIST | [Quantum-Readiness: Migration to PQC](https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography) | Start now: build a cryptographic inventory and engage your technology vendors. | Factsheet |
+| Australia · US | ASD · CISA · NSA | [Post-quantum questions to ask your vendors](https://www.cyber.gov.au/business-government/secure-design/quantum/post-quantum-questions-to-ask-your-vendors) | Vendor-neutral questions for procurement, renewals and vendor assurance. | Nov 2026 |
+| Australia | ASD | [Planning for post-quantum cryptography](https://www.cyber.gov.au/business-government/secure-design/planning-for-post-quantum-cryptography) | Stop using traditional asymmetric cryptography. | By end of 2030 |
+| United Kingdom | NCSC | [Timelines for migration to PQC](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) | Discovery and a migration plan, then priority migration, then complete. | 2028 · 2031 · 2035 |
+| European Union | European Commission & Member States | [Coordinated Implementation Roadmap](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography) | A shared EU roadmap for moving to post-quantum cryptography. | Published Jun 2025 |
+| Canada | Canadian Centre for Cyber Security | [Roadmap ITSM.40.001](https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001) | Government of Canada migration plan. | Plans Apr 2026 · high-priority 2031 · all 2035 |
 
 ## Standards and guidance
 

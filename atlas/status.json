@@ -1,10 +1,10 @@
 {
- "last_checked": "2026-12-12T03:49:51+00:00",
+ "last_checked": "2026-12-12T04:01:47+00:00",
  "next_check": "2026-12-14T03:30:00+00:00",
  "schedule": "Every Monday, 09:00 IST (03:30 UTC)",
- "links_total": 50,
- "links_ok": 46,
- "links_blocked": 4,
+ "links_total": 57,
+ "links_ok": 51,
+ "links_blocked": 6,
  "links_broken": 0,
  "broken": [],
  "tools_with_broken_links": []
