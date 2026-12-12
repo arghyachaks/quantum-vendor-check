@@ -1,0 +1,28 @@
+{
+ "last_checked": "2026-12-12T03:44:08+00:00",
+ "next_check": "2026-12-14T03:30:00+00:00",
+ "schedule": "Every Monday, 09:00 IST (03:30 UTC)",
+ "links_total": 51,
+ "links_ok": 46,
+ "links_blocked": 3,
+ "links_broken": 2,
+ "broken": [
+  {
+   "url": "https://researcher.ibm.com/blog/cryptographic-cbom-linux-foundation",
+   "code": 404,
+   "tools": [
+    "cbomkit",
+    "sonar-cryptography"
+   ]
+  },
+  {
+   "url": "https://www.cyber.gov.au/business-government/secure-design/quantum/post-quantum-questions-to-ask-your-vendors",
+   "code": "TimeoutError",
+   "tools": []
+  }
+ ],
+ "tools_with_broken_links": [
+  "cbomkit",
+  "sonar-cryptography"
+ ]
+}

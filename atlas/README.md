@@ -4,7 +4,7 @@
 
 🌐 **[Browse the interactive atlas](https://arghyachaks.github.io/quantum-vendor-check/atlas/)** · 38 entries · 13 open source · 21 commercial · 3 services · last verified December 2026
 
-🔄 **Checked automatically every Monday.** The first automatic check is pending.
+🔄 **Checked automatically every week.** Last check: **Sat 12 Dec 2026, 09:14 IST** · next check: **Mon 14 Dec 2026, 09:00 IST** · 49 of 51 source links reachable · 2 need review
 
 > Why it matters: NIST deprecates RSA and ECC after 2030, and every regulator's first step is the same: know where your cryptography is. This atlas helps you pick the right tools for the job.
 
