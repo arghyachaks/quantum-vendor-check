@@ -1,14 +1,30 @@
 {
  "verified": "December 2026",
  "status": {
-  "last_checked": "2026-12-12T04:01:47+00:00",
-  "next_check": "2026-12-14T03:30:00+00:00",
-  "schedule": "Every Monday, 09:00 IST (03:30 UTC)",
+  "last_checked": "2026-12-12T04:06:44+00:00",
+  "next_check": "2027-01-01T03:30:00+00:00",
+  "schedule": "1st of every month, 09:00 IST (03:30 UTC)",
   "links_total": 57,
-  "links_ok": 51,
-  "links_blocked": 6,
-  "links_broken": 0,
-  "broken": [],
+  "links_ok": 47,
+  "links_blocked": 7,
+  "links_broken": 3,
+  "broken": [
+   {
+    "url": "https://csrc.nist.gov/pubs/fips/203/final",
+    "code": 503,
+    "tools": []
+   },
+   {
+    "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+    "code": 503,
+    "tools": []
+   },
+   {
+    "url": "https://csrc.nist.gov/pubs/sp/1800/38/iprd-(1)",
+    "code": 503,
+    "tools": []
+   }
+  ],
   "tools_with_broken_links": []
  },
  "aisles": {

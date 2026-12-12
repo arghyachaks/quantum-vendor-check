@@ -4,9 +4,11 @@
 
 🌐 **[Browse the interactive atlas](https://arghyachaks.github.io/quantum-vendor-check/atlas/)** · 38 entries · 13 open source · 21 commercial · 3 services · last verified December 2026
 
-🔄 **Scanned automatically every week.** Last scan: **Sat 12 Dec 2026, 09:31 IST** · next scan: **Mon 14 Dec 2026, 09:00 IST** · 57 of 57 source links reachable
+🔄 **Scanned automatically every month.** Last scan: **Sat 12 Dec 2026, 09:36 IST** · next scan: **Fri 01 Jan 2027, 09:00 IST** · 54 of 57 source links reachable · 3 need review
 
 > 🤖 **Researched and compiled by an AI agent (Claude) from public sources, curated by Arghya Chakraborty. AI can make mistakes: check the linked sources before relying on an entry.**
+
+📄 **[Download the PDF report](https://arghyachaks.github.io/quantum-vendor-check/atlas/quantum-vendor-atlas-report.pdf)**
 
 ⭐ **[Star the repository](https://github.com/arghyachaks/quantum-vendor-check)** to follow updates.
 
@@ -165,7 +167,7 @@ Consultant-led discovery and readiness assessments, often combined with a platfo
 
 ## Freshness
 
-A [GitHub Action](../.github/workflows/atlas-check.yml) runs [`atlas/check.py`](check.py) every Monday at 09:00 IST. It visits every source and product link, records which still work, stamps the date of the check and the next one, and republishes the site. Entries whose links break are flagged for review. New products are added by pull request and reviewed by hand.
+A [GitHub Action](../.github/workflows/atlas-check.yml) runs [`atlas/check.py`](check.py) on the 1st of every month at 09:00 IST. It visits every source and product link, records which still work, stamps the date of the check and the next one, and republishes the site. Entries whose links break are flagged for review. New products are added by pull request and reviewed by hand.
 
 ## Method and disclaimer
 
