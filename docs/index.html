@@ -149,7 +149,7 @@ docker compose up -d --build      # Windows: start.bat</pre>
 (function(){
   const REPO='arghyachaks/quantum-vendor-check', URL='https://github.com/'+REPO;
   fetch('https://api.github.com/repos/'+REPO).then(r=>r.ok?r.json():null).then(j=>{
-    if(!j||typeof j.stargazers_count!=='number')return;
+    if(!j||typeof j.stargazers_count!=='number'||j.stargazers_count<5)return;   // show the count only once it helps
     document.querySelectorAll('a[href="'+URL+'"]').forEach(a=>{
       if(a.querySelector('.stc')||!/star/i.test(a.textContent))return;
       const s=document.createElement('span');s.className='stc';s.textContent=j.stargazers_count.toLocaleString();a.appendChild(s)});
