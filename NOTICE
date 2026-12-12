@@ -8,3 +8,8 @@ published by the Australian Signals Directorate with NSA and CISA. This project 
 and is not affiliated with, certified or endorsed by any government agency.
 
 The sample vendors in samples/ and examples/ are fictional.
+
+Quantum Vendor Atlas (atlas/, docs/atlas/): the code is licensed under the Apache License 2.0;
+the data and text (atlas/data.py, atlas/README.md, docs/atlas/data/tools.json) are licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0). Product and company names are trademarks
+of their respective owners; listing does not imply endorsement.

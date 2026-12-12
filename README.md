@@ -6,6 +6,8 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-F26A1B.svg)](LICENSE)
 
+**One stop for post-quantum vendor readiness:** 🔎 **Quantum Vendor Check** assesses a vendor (this app) · 🗺️ **[Quantum Vendor Atlas](https://arghyachaks.github.io/quantum-vendor-check/atlas/)** maps every tool that finds where cryptography is used.
+
 ▶ **[Watch the 2-minute video](https://arghyachaks.github.io/quantum-vendor-check/)** · [download the video](docs/media/quantum-vendor-check-2min.mp4) · [LinkedIn carousel (PDF)](docs/media/linkedin-carousel.pdf) · [example report (PDF)](examples/acme-cloud-pqc-readiness-report.pdf)
 
 On 2 December 2026 the NSA told organisations to *"immediately accelerate"* the move to post-quantum cryptography (PQC), and NSA, CISA and ASD published [*Post-quantum questions to ask your vendors*](https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors). Banks, insurers and government suppliers now have to assess hundreds of vendors. Quantum Vendor Check runs a quick check in minutes, or deep research for hours across thousands of pages when you need it, with **any LLM you like**:
@@ -35,6 +37,22 @@ Quantum Vendor Check is built around what the governing bodies ask organisations
 | **Human oversight** | Accountable decisions | A person approves, edits or rejects every follow-up; nothing is sent automatically; every result and every PDF page says it is AI-generated and can contain mistakes |
 
 *Aligned with public guidance. Quantum Vendor Check is an independent open-source tool and is not certified or endorsed by any agency.*
+
+## Quantum Vendor Atlas
+
+Checking vendors is one half of the job; the other is finding the cryptography in your own estate. The **[Quantum Vendor Atlas](https://arghyachaks.github.io/quantum-vendor-check/atlas/)** is a neutral, sourced directory of **38 products, open-source tools and services** that discover cryptography and build a CBOM, grouped into aisles. 13 are open source and 18 of 35 products produce or ingest a CBOM.
+
+| Aisle | Entries | For example |
+|---|---|---|
+| Discovery & posture platforms | 9 | AgileSec Analytics, AQtive Guard, CBOM Secure |
+| Network & traffic | 5 | CipherInsights, COMPASS, PQC Readiness & Encryption Hygiene Dashboards |
+| Certificates, keys & HSMs | 6 | Certificate management (quantum-ready), CertSecure Manager, Cryptographic Security Platform |
+| Code & build scanners | 10 | CBOMkit, CodeQL cryptography queries, Cryptoscope |
+| Endpoints & hosts | 2 | Quantum Command / ACDI, QVision |
+| Live TLS/SSH probes | 3 | pqaudit, pqcscan / pqcutils, Quantum Vendor Check |
+| Services & assessments | 3 | PQC Discovery services, Quantum-safe Discovery and Assessment, Quantum-Safe Readiness (joint) |
+
+Search, filter and compare them on the [interactive atlas](https://arghyachaks.github.io/quantum-vendor-check/atlas/), or read the full tables in [`atlas/README.md`](atlas/README.md). Vendors and practitioners can add or correct entries: see [`atlas/CONTRIBUTING.md`](atlas/CONTRIBUTING.md).
 
 ## How the agent works
 
@@ -178,6 +196,8 @@ frontend/            React + MUI web app
 config/              the 31 official questions
 samples/             fictional sample vendors (documents and recorded scans)
 examples/            example output: PDF report and approved follow-up email
+atlas/               Quantum Vendor Atlas: data.py (the entries), build.py, README, CONTRIBUTING
+docs/                GitHub Pages site; docs/atlas/ is the interactive atlas
 tests/               tests, including real local TLS servers with and without ML-KEM
 ```
 

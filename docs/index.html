@@ -56,6 +56,8 @@ pre{background:#2B2F36;color:#F3F1EE;padding:18px 20px;border-radius:14px;overfl
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .res a{display:block;padding:18px 20px;border-radius:14px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700}
 .res a small{display:block;color:var(--mute);font-weight:400;margin-top:4px}
+.atl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.atl div{background:#fff;border:1px solid #FFD9C2;border-radius:16px;padding:18px 20px}.atl b{display:block;font-size:30px;letter-spacing:-.8px}.atl span{color:var(--grey,#5B616B);font-size:14px}
+@media(max-width:800px){.atl{grid-template-columns:repeat(2,1fr)}}
 footer{padding:40px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 @media(max-width:700px){nav{display:none}td,th{padding:12px}}
 </style>
@@ -63,7 +65,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid
 <body>
 <header><div class="wrap">
   <a class="brand" href="#"><span class="mark">Q</span>Quantum Vendor Check</a>
-  <nav><a href="#guidance">Official guidance</a><a href="#how">How it works</a><a href="#start">Get started</a><a class="btn" style="margin-left:22px;padding:9px 16px" href="https://github.com/arghyachaks/quantum-vendor-check">GitHub</a></nav>
+  <nav><a href="#guidance">Official guidance</a><a href="#how">How it works</a><a href="#atlas">Vendor Atlas</a><a href="#start">Get started</a><a class="btn" style="margin-left:22px;padding:9px 16px" href="https://github.com/arghyachaks/quantum-vendor-check">GitHub</a></nav>
 </div></header>
 
 <div class="hero"><div class="wrap">
@@ -106,6 +108,19 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid
   <div class="models"><span>OpenAI</span><span>Azure OpenAI</span><span>Anthropic Claude</span><span>Google Gemini</span><span>Ollama (local, private)</span><span>OpenAI-compatible</span></div>
 </div></section>
 
+<section id="atlas" style="background:#FFF0E6;border-bottom:1px solid #FFD9C2"><div class="wrap">
+  <span class="kicker">New · Quantum Vendor Atlas</span>
+  <h2>Every tool that finds where cryptography is used, in one place</h2>
+  <p class="sub">Checking vendors is one half of the job. The other is finding the cryptography in your own estate. The atlas maps 38 products, open-source tools and services, grouped into aisles and sourced.</p>
+  <div class="atl">
+    <div><b>38</b><span>tools and services</span></div>
+    <div><b>13</b><span>open source</span></div>
+    <div><b>18/35</b><span>products produce or ingest a CBOM</span></div>
+    <div><b>7</b><span>aisles: platforms, network, PKI, code, endpoints, probes, services</span></div>
+  </div>
+  <div class="cta" style="justify-content:flex-start;margin-top:22px"><a class="btn" href="atlas/">Browse the atlas</a><a class="btn ghost" href="https://github.com/arghyachaks/quantum-vendor-check/tree/main/atlas">Data and how to contribute</a></div>
+</div></section>
+
 <section id="start"><div class="wrap">
   <span class="kicker">Get started</span>
   <h2>Run it on your laptop</h2>
@@ -118,11 +133,12 @@ docker compose up -d --build      # Windows: start.bat</pre>
     <a href="media/example-report.pdf">Example report<small>12-page PDF, fictional vendor</small></a>
     <a href="media/quantum-vendor-check-2min.mp4">The 2-minute video<small>MP4, 1080p</small></a>
     <a href="media/linkedin-carousel.pdf">Overview slides<small>11-slide PDF</small></a>
+    <a href="atlas/">Quantum Vendor Atlas<small>Directory of crypto-discovery tools</small></a>
   </div>
 </div></section>
 
 <footer><div class="wrap">
-  Quantum Vendor Check · open source (Apache 2.0) by Arghya Chakraborty.
+  Quantum Vendor Check · open source (Apache 2.0) by Arghya Chakraborty · also see the <a href="atlas/">Quantum Vendor Atlas</a>.
   AI can make mistakes: check the quoted evidence before relying on a result or contacting a vendor.
   Sample vendors are fictional; real vendor names are hidden.
 </div></footer>

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Vendor Atlas: every tool that finds where cryptography is used</title>
+<meta name="claude:search" content="Quantum Vendor Atlas: a searchable directory of cryptography discovery and CBOM tools for post-quantum migration. Browse products by aisle, filter by where they look (code, network, certificates, cloud), compare them in a matrix, and follow sources. Orange and white catalogue layout with stat tiles and bar charts.">
+<meta name="description" content="A neutral, sourced map of products, open-source tools and services that discover cryptography and build a CBOM for post-quantum migration.">
+<meta property="og:title" content="Quantum Vendor Atlas">
+<meta property="og:description" content="Every tool that finds where cryptography is used, in one place: platforms, network, PKI, code scanners, probes and services, with sources.">
+<meta property="og:image" content="https://arghyachaks.github.io/quantum-vendor-check/atlas/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F26A1B'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--o:#F26A1B;--o2:#C8520C;--soft:#FFF0E6;--soft2:#FFD9C2;--ink:#23272E;--grey:#5B616B;--mute:#8A9099;--line:#ECE7E2;--bg:#FBF8F5;--card:#fff;--good:#2E8B57;--goodbg:#E6F4EC;--blue:#3B6FB6;--bluebg:#E8F0FA;--violet:#7A4FB0;--violetbg:#F1EAFA}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+a{color:var(--o2)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:20;background:rgba(251,248,245,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none}
+.mark{width:32px;height:32px;border-radius:9px;background:var(--o);display:flex;align-items:center;justify-content:center}
+nav a{margin-left:20px;color:var(--grey);text-decoration:none;font-weight:600;font-size:14.5px}
+nav a:hover{color:var(--o2)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;background:var(--o);color:#fff!important;text-decoration:none;font-weight:700;border:0;cursor:pointer;font-family:inherit;font-size:15px}
+.btn.ghost{background:#fff;color:var(--ink)!important;border:1px solid var(--line)}
+.hero{padding:64px 0 28px;text-align:center;background:radial-gradient(900px 420px at 50% -80px,rgba(242,106,27,.2),transparent 70%)}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--soft);color:var(--o2);font-weight:600;font-size:13.5px;border:1px solid var(--soft2)}
+.kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--o)}
+h1{font-size:clamp(34px,5.6vw,60px);line-height:1.04;letter-spacing:-1.6px;margin:20px auto 0;max-width:920px}
+h1 em{font-style:normal;color:var(--o)}
+.lead{font-size:19px;color:var(--grey);max-width:760px;margin:18px auto 0}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;text-align:left;box-shadow:0 10px 26px rgba(40,30,20,.05)}
+.tile b{display:block;font-size:34px;letter-spacing:-1px;line-height:1.1}
+.tile span{color:var(--grey);font-size:14px}
+section{padding:46px 0}
+h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.8px;line-height:1.1;margin:8px 0 6px}
+.sub{color:var(--grey);font-size:17px;margin:0 0 22px;max-width:760px}
+.aisles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.aisle{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;cursor:pointer;text-align:left;font-family:inherit;color:inherit;transition:.15s}
+.aisle:hover,.aisle.on{border-color:var(--o);box-shadow:0 0 0 3px var(--soft)}
+.aisle .n{font-family:'DM Mono',monospace;color:var(--o2);font-size:13px}
+.aisle h3{margin:6px 0 6px;font-size:18px}
+.aisle p{margin:0;color:var(--grey);font-size:14px}
+.aisle .count{float:right;font-weight:800;font-size:22px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+.bars .row{display:grid;grid-template-columns:170px 1fr 34px;align-items:center;gap:12px;margin:9px 0;font-size:14.5px}
+.bars .track{height:12px;border-radius:6px;background:#F3F1EE;overflow:hidden}
+.bars .fill{height:100%;border-radius:6px;background:var(--o)}
+.bars .v{font-weight:700;text-align:right}
+.mkt{display:flex;flex-direction:column;gap:14px}
+.mkt div{padding:16px 18px;border-radius:14px;background:var(--soft);border:1px solid var(--soft2)}
+.mkt b{font-size:24px;display:block;letter-spacing:-.5px}
+.mkt span{color:var(--ink);font-size:14.5px}
+.mkt a{font-size:12.5px}
+.bar{position:sticky;top:62px;z-index:10;background:var(--bg);padding:14px 0;border-bottom:1px solid var(--line)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 260px;min-width:220px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:15px;background:#fff}
+.search:focus{outline:2px solid var(--soft2);border-color:var(--o)}
+select{padding:11px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+.chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--grey);cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.surf{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.surf .chip{font-size:13px;padding:7px 12px}
+.surf .chip.on{background:var(--o);border-color:var(--o)}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:16px 0 6px;color:var(--grey);font-size:14.5px}
+.views .chip{border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 22px rgba(40,30,20,.04)}
+.card.own{border-color:var(--o)}
+.card h3{margin:0;font-size:18.5px;line-height:1.25}
+.card h3 a{color:var(--ink);text-decoration:none}
+.card h3 a:hover{color:var(--o2)}
+.vendor{color:var(--grey);font-size:14px;margin-top:2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:#F3F1EE;color:var(--grey)}
+.tag.os{background:var(--goodbg);color:var(--good)}
+.tag.com{background:var(--bluebg);color:var(--blue)}
+.tag.svc{background:var(--violetbg);color:var(--violet)}
+.tag.cb{background:var(--soft);color:var(--o2)}
+.tag.news{background:#FFF7D6;color:#8A6A00}
+.card p{margin:0;color:var(--ink);font-size:14.5px}
+.sv{display:flex;gap:5px;flex-wrap:wrap}
+.sv span{font-size:12px;padding:3px 8px;border-radius:7px;border:1px solid var(--line);color:var(--mute)}
+.sv span.y{border-color:#BFE3CC;background:var(--goodbg);color:var(--good);font-weight:600}
+.sv span.p{border-style:dashed;color:var(--grey)}
+.kv{font-size:13px;color:var(--grey);display:grid;grid-template-columns:88px 1fr;gap:3px 8px}
+.kv b{color:var(--ink);font-weight:600}
+.src{font-size:12.5px;color:var(--mute);margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.src a{margin-right:10px}
+table.mx{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:13.5px}
+.mx th{background:var(--ink);color:#fff;font-weight:600;padding:11px 10px;text-align:center;position:sticky;top:0}
+.mx th:first-child,.mx td:first-child{text-align:left}
+.mx td{padding:10px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}
+.mx tr:nth-child(even) td{background:#FCFAF8}
+.mx td .y{color:var(--good);font-weight:800}
+.mx td .p,.half{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--good);background:linear-gradient(90deg,var(--good) 50%,transparent 50%);vertical-align:-1px}
+.mxwrap{overflow:auto;max-height:78vh;border-radius:16px}
+.tl{border-left:3px solid var(--soft2);margin-left:8px;padding-left:22px}
+.tl div{position:relative;margin:0 0 16px}
+.tl div:before{content:"";position:absolute;left:-30px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--o);border:3px solid var(--bg)}
+.tl b{font-family:'DM Mono',monospace;color:var(--o2);font-size:13.5px;display:block}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.res a{display:block;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700}
+.res a small{display:block;color:var(--grey);font-weight:400;margin-top:4px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.how div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.how b{display:block;font-size:17px;margin-bottom:6px}
+.how span{color:var(--grey);font-size:14.5px}
+.empty{padding:40px;text-align:center;color:var(--grey);background:#fff;border:1px dashed var(--line);border-radius:16px}
+footer{padding:36px 0 56px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer a{color:var(--grey)}
+@media(max-width:900px){.bar{position:static}.tiles{grid-template-columns:repeat(2,1fr)}.two,.how{grid-template-columns:1fr}nav{display:none}.bars .row{grid-template-columns:120px 1fr 30px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#"><span class="mark"><svg width="18" height="18" viewBox="0 0 32 32"><path d="M6 9h20M6 16h20M6 23h13" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>Quantum Vendor Atlas</a>
+  <nav><a href="../" style="color:var(--o2)">← Vendor Check</a><a href="#aisles">Aisles</a><a href="#market">Market</a><a href="#browse">Browse</a><a href="#timeline">Timeline</a><a href="#method">Method</a>  <a class="btn" style="margin-left:20px;padding:8px 15px" href="https://github.com/arghyachaks/quantum-vendor-check/tree/main/atlas">GitHub</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <span class="kicker">Step 1 of every post-quantum migration: know where your cryptography is</span>
+  <h1>Every tool that finds <em>where cryptography is used</em>, in one place</h1>
+  <p class="lead">A neutral, sourced map of the platforms, network sensors, certificate and key managers, code scanners, open-source probes and services that build a cryptographic inventory (CBOM).</p>
+  <div class="cta"><a class="btn" href="#browse">Browse the atlas</a><a class="btn ghost" href="#aisles">See the aisles</a><a class="btn ghost" href="https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20">Suggest a tool</a></div>
+  <div class="tiles" id="tiles"></div>
+</div></div>
+
+<section id="aisles"><div class="wrap">
+  <span class="kicker">The aisles</span>
+  <h2>Pick the aisle where your cryptography lives</h2>
+  <p class="sub">Most organisations need two or three aisles. Click one to filter the atlas.</p>
+  <div class="aisles" id="aisleCards"></div>
+</div></section>
+
+<section id="market" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <span class="kicker">Useful stats</span>
+  <h2>What the market covers, and what it says</h2>
+  <p class="sub">How many listed products state they cover each place where cryptography lives, and three numbers from the industry.</p>
+  <div class="two">
+    <div class="panel"><h3 style="margin:0 0 6px">Products by place covered</h3><div class="bars" id="bars"></div><p style="color:var(--mute);font-size:13px;margin:10px 0 0">Counts full stated capability only (partial coverage excluded). Services not counted.</p></div>
+    <div class="mkt" id="mkt"></div>
+  </div>
+</div></section>
+
+<div class="bar" id="browse"><div class="wrap">
+  <div class="filters">
+    <input class="search" id="q" placeholder="Search products, vendors, capabilities…  e.g. CBOM, Kubernetes, OT, open source">
+    <select id="aisle"><option value="">All aisles</option></select>
+    <button class="chip on" data-kind="">All</button><button class="chip" data-kind="open-source">Open source</button><button class="chip" data-kind="commercial">Commercial</button><button class="chip" data-kind="service">Services</button>
+    <button class="chip" id="cbomOnly">CBOM only</button>
+  </div>
+  <div class="surf" id="surf"></div>
+</div></div>
+
+<section style="padding-top:12px"><div class="wrap">
+  <div class="meta"><span id="count"></span><span class="views"><button class="chip on" data-view="cards">Cards</button> <button class="chip" data-view="matrix">Compare</button></span></div>
+  <div id="results"></div>
+</div></section>
+
+<section id="how" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <span class="kicker">How to choose</span>
+  <h2>Three rules of thumb</h2>
+  <div class="how" style="margin-top:20px">
+    <div><b>Start where crypto lives</b><span>Code scanners see what developers shipped, network tools what is negotiated, endpoint tools what runs, and certificate and key tools your PKI and vaults.</span></div>
+    <div><b>Insist on a CBOM</b><span>A CycloneDX CBOM lets you combine several tools in one inventory and avoid lock-in.</span></div>
+    <div><b>Try open source first</b><span>CBOMkit, pqcscan or pqaudit size the problem in days, before you buy a platform.</span></div>
+  </div>
+</div></section>
+
+<section id="timeline"><div class="wrap">
+  <div class="two">
+    <div><span class="kicker">Timeline</span><h2>A market moving fast</h2><p class="sub">Launches and acquisitions in crypto discovery.</p><div class="tl" id="tl"></div></div>
+    <div><span class="kicker">Standards and guidance</span><h2>Read the source</h2><p class="sub">The documents behind the market.</p><div class="res" id="res" style="grid-template-columns:1fr"></div></div>
+  </div>
+</div></section>
+
+<section id="method" style="background:#fff;border-top:1px solid var(--line)"><div class="wrap">
+  <span class="kicker">Method</span>
+  <h2>Neutral, sourced, open to correction</h2>
+  <p class="sub" style="max-width:900px">Every entry is summarised from public sources linked on its card: vendor pages and press releases, NIST material, and independent overviews. Capabilities are <b>as claimed</b>, not tested. A blank place means <i>not stated</i>, not <i>absent</i>. No vendor paid to be listed and no listing is an endorsement. Quantum Vendor Check, from the same project, is marked ⭐. <span id="verified"></span></p>
+  <div class="cta" style="justify-content:flex-start"><a class="btn" href="https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20">Suggest a tool or correction</a><a class="btn ghost" href="data/tools.json">Download the data (JSON)</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  Quantum Vendor Atlas · part of <a href="../">Quantum Vendor Check</a>, the one-stop place for post-quantum vendor readiness · maintained by <a href="https://www.linkedin.com/in/arghya-chakraborty-a8022680/">Arghya Chakraborty</a> · data under CC BY 4.0 · code Apache 2.0.
+</div></footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D, st={q:'',aisle:'',kind:'',cbom:false,surf:new Set(),view:'cards'};
+const kindTag={'open-source':['os','Open source'],'commercial':['com','Commercial'],'service':['svc','Service'],'research':['','Research']};
+const cbLabel={yes:'Produces CBOM',import:'Ingests CBOM',partial:'Partial CBOM'};
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return 'source'}};
+
+fetch('data/tools.json').then(r=>r.json()).then(d=>{D=d;init()});
+
+function init(){
+  const s=D.stats;
+  $('#tiles').innerHTML=[[s.total,'entries in the atlas'],[s.open_source,'open-source tools'],[`${s.cbom_yes}/${s.products}`,'products produce or ingest a CBOM'],[Object.keys(D.aisles).length,'aisles, from code to network']]
+    .map(([b,t])=>`<div class="tile"><b>${b}</b><span>${t}</span></div>`).join('');
+  $('#aisleCards').innerHTML=Object.entries(D.aisles).map(([k,a],i)=>`<button class="aisle" data-a="${k}"><span class="count">${s.by_aisle[k]}</span><span class="n">AISLE ${String(i+1).padStart(2,'0')}</span><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></button>`).join('');
+  $$('.aisle').forEach(b=>b.onclick=()=>{st.aisle=st.aisle===b.dataset.a?'':b.dataset.a;$('#aisle').value=st.aisle;render();location.hash='browse'});
+  $('#aisle').innerHTML+=Object.entries(D.aisles).map(([k,a])=>`<option value="${k}">${esc(a.name)}</option>`).join('');
+  const max=Math.max(...Object.values(s.by_surface));
+  $('#bars').innerHTML=D.surfaces.map(x=>`<div class="row"><span>${esc(x.name)}</span><div class="track"><div class="fill" style="width:${100*s.by_surface[x.id]/max}%"></div></div><span class="v">${s.by_surface[x.id]}</span></div>`).join('');
+  $('#mkt').innerHTML=D.market.map(m=>`<div><b>${esc(m.value)}</b><span>${esc(m.text)}.</span><br><a href="${m.url}">${esc(m.source)}</a></div>`).join('');
+  $('#surf').innerHTML='<span style="color:var(--grey);font-size:13px;align-self:center">Must cover:</span>'+D.surfaces.map(x=>`<button class="chip" data-s="${x.id}">${esc(x.name)}</button>`).join('');
+  $$('#surf .chip').forEach(b=>b.onclick=()=>{st.surf.has(b.dataset.s)?st.surf.delete(b.dataset.s):st.surf.add(b.dataset.s);b.classList.toggle('on');render()});
+  $$('[data-kind]').forEach(b=>b.onclick=()=>{st.kind=b.dataset.kind;$$('[data-kind]').forEach(x=>x.classList.toggle('on',x===b));render()});
+  $('#cbomOnly').onclick=e=>{st.cbom=!st.cbom;e.target.classList.toggle('on',st.cbom);render()};
+  $$('[data-view]').forEach(b=>b.onclick=()=>{st.view=b.dataset.view;$$('[data-view]').forEach(x=>x.classList.toggle('on',x===b));render()});
+  $('#aisle').onchange=e=>{st.aisle=e.target.value;render()};
+  $('#q').oninput=e=>{st.q=e.target.value.toLowerCase();render()};
+  $('#tl').innerHTML=D.timeline.map(t=>`<div><b>${esc(t.when)}</b><a href="${t.url}">${esc(t.text)}</a></div>`).join('');
+  $('#res').innerHTML=D.resources.map(r=>`<a href="${r.url}">${esc(r.name)}<small>${esc(r.text)}</small></a>`).join('');
+  $('#verified').textContent=`Last verified: ${D.verified}.`;
+  render();
+}
+
+function match(t){
+  if(st.aisle&&t.aisle!==st.aisle)return false;
+  if(st.kind&&(st.kind==='open-source'?!(t.kind==='open-source'||t.kind==='research'):t.kind!==st.kind))return false;
+  if(st.cbom&&!['yes','import'].includes(t.cbom))return false;
+  for(const s of st.surf) if(t.surfaces[s]!=='yes')return false;
+  if(st.q){const hay=[t.name,t.vendor,t.summary,t.licence,t.notes,t.news,D.aisles[t.aisle].name,t.deploy.join(' '),t.pricing,t.kind,Object.keys(t.surfaces).map(k=>D.surfaces.find(x=>x.id===k).name).join(' ')].join(' ').toLowerCase();
+    if(!st.q.split(/\s+/).every(w=>hay.includes(w)))return false}
+  return true;
+}
+
+function render(){
+  $$('.aisle').forEach(b=>b.classList.toggle('on',b.dataset.a===st.aisle));
+  const list=D.tools.filter(match).sort((a,b)=>(b.own?-1:0)-(a.own?-1:0)||Object.keys(D.aisles).indexOf(a.aisle)-Object.keys(D.aisles).indexOf(b.aisle)||a.name.localeCompare(b.name));
+  $('#count').textContent=`${list.length} of ${D.tools.length} shown`;
+  if(!list.length){$('#results').innerHTML='<div class="empty">Nothing matches these filters. Try fewer “must cover” places, or <a href="https://github.com/arghyachaks/quantum-vendor-check/issues/new?title=Atlas:%20">suggest a tool</a>.</div>';return}
+  if(st.view==='matrix'){
+    $('#results').innerHTML=`<div class="mxwrap"><table class="mx"><tr><th>Product</th>${D.surfaces.map(s=>`<th>${esc(s.name)}</th>`).join('')}<th>CBOM</th><th>Licence</th></tr>${list.map(t=>`<tr><td><a href="${t.website||t.sources[0]}"><b>${esc(t.name)}</b></a>${t.own?' ⭐':''}<br><span style="color:var(--mute)">${esc(t.vendor)}</span></td>${D.surfaces.map(s=>`<td>${t.surfaces[s.id]==='yes'?'<span class="y">✓</span>':t.surfaces[s.id]==='partial'?'<span class="p"></span>':''}</td>`).join('')}<td>${t.cbom==='yes'?'<span class="y">✓</span>':t.cbom==='import'?'Import':t.cbom==='partial'?'<span class="half"></span>':t.cbom==='no'?'—':'?'}</td><td>${esc(t.licence)}</td></tr>`).join('')}</table></div><p style="color:var(--mute);font-size:13px">✓ stated capability · <span class="half"></span> partial · ? not stated · ⭐ from this project</p>`;
+    return;
+  }
+  $('#results').innerHTML='<div class="grid">'+list.map(t=>{
+    const [kc,kl]=kindTag[t.kind]||['',t.kind];
+    return `<article class="card ${t.own?'own':''}">
+      <div><h3><a href="${t.website||t.sources[0]}">${esc(t.name)}</a>${t.own?' ⭐':''}</h3><div class="vendor">${esc(t.vendor)}</div></div>
+      <div class="tags"><span class="tag">${esc(D.aisles[t.aisle].name)}</span><span class="tag ${kc}">${esc(kl)}${t.kind==='open-source'?' · '+esc(t.licence):''}</span>${cbLabel[t.cbom]?`<span class="tag cb">${cbLabel[t.cbom]}</span>`:''}${t.news?`<span class="tag news">${esc(t.news)}</span>`:''}</div>
+      <p>${esc(t.summary)}</p>
+      <div class="sv">${D.surfaces.map(s=>t.surfaces[s.id]?`<span class="${t.surfaces[s.id]==='yes'?'y':'p'}">${esc(s.name)}${t.surfaces[s.id]==='partial'?' (partial)':''}</span>`:'').join('')}</div>
+      <div class="kv"><b>Deployment</b><span>${esc(t.deploy.join(' · '))}</span><b>Pricing</b><span>${esc(t.pricing)}</span>${t.notes?`<b>Note</b><span>${esc(t.notes)}</span>`:''}</div>
+      <div class="src">Sources: ${t.sources.map(u=>`<a href="${u}">${esc(host(u))}</a>`).join('')}</div>
+    </article>`}).join('')+'</div>';
+}
+</script>
+</body>
+</html>
